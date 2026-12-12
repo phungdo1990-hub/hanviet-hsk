@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#e74c3c">
+<meta name="description" content="Học từ vựng HSK 1 - 156 từ tiếng Trung với flashcard SRS, quiz, viết chữ">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HanViet HSK">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>HanViet HSK</title>
+<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+<style>
+/* ═══ DESIGN TOKENS ═══ */
+:root {
+  --bg: #f5f5f7; --bg-card: #ffffff; --bg-nav: #ffffff;
+  --text: #1d1d1f; --text-sec: #6e6e73; --text-muted: #aeaeb2;
+  --border: #d2d2d7; --border-light: #e5e5ea;
+  --accent: #e74c3c; --accent-light: #fdeaea;
+  --green: #34c759; --green-light: #e8f9ee;
+  --orange: #ff9500; --orange-light: #fff4e6;
+  --blue: #007aff; --blue-light: #e5f1ff;
+  --purple: #af52de;
+  --tone1: #e74c3c; --tone2: #ff9500; --tone3: #34c759; --tone4: #007aff; --tone0: #8e8e93;
+  --radius: 14px; --radius-sm: 8px; --radius-pill: 50px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,0.12);
+  --nav-h: 64px; --header-h: 56px;
+  --font: -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --font-cn: 'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+  --transition: 0.25s cubic-bezier(.4,0,.2,1);
+}
+[data-theme="dark"] {
+  --bg: #1c1c1e; --bg-card: #2c2c2e; --bg-nav: #1c1c1e;
+  --text: #f5f5f7; --text-sec: #98989d; --text-muted: #636366;
+  --border: #38383a; --border-light: #2c2c2e;
+  --accent-light: #3a1a1a; --green-light: #1a3a22;
+  --orange-light: #3a2a10; --blue-light: #1a2a3a;
+  --shadow: 0 2px 12px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 30px rgba(0,0,0,0.5);
+}
+
+/* ═══ RESET + BASE ═══ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);
+  min-height:100dvh;overflow:hidden;position:relative;
+  -webkit-tap-highlight-color:transparent}
+button{font:inherit;border:none;background:none;cursor:pointer;color:inherit}
+input{font:inherit;border:none;background:none;color:inherit;outline:none}
+
+/* ═══ APP SHELL ═══ */
+.app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;position:relative}
+.app-header{height:var(--header-h);display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;background:var(--bg);position:sticky;top:0;z-index:100;
+  border-bottom:1px solid var(--border-light)}
+.app-header h1{font-size:18px;font-weight:700;letter-spacing:-0.3px}
+.app-body{flex:1;overflow-y:auto;overflow-x:hidden;padding-bottom:var(--nav-h);
+  scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+.app-body::-webkit-scrollbar{display:none}
+
+/* ═══ BOTTOM NAV ═══ */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;height:var(--nav-h);
+  background:var(--bg-nav);border-top:1px solid var(--border-light);
+  display:flex;align-items:stretch;z-index:200;
+  padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;font-size:10px;font-weight:500;
+  color:var(--text-muted);transition:color var(--transition);position:relative}
+.nav-item.active{color:var(--accent)}
+.nav-item .nav-icon{font-size:22px;line-height:1}
+.nav-item .nav-badge{position:absolute;top:4px;right:calc(50% - 18px);
+  min-width:18px;height:18px;border-radius:9px;background:var(--accent);
+  color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;
+  justify-content:center;padding:0 5px}
+
+/* ═══ SCREENS ═══ */
+.screen{display:none;padding:16px 20px 24px;min-height:100%;animation:fadeIn .2s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ═══ HOME SCREEN ═══ */
+.streak-card{background:linear-gradient(135deg,var(--accent),#c0392b);
+  color:#fff;border-radius:var(--radius);padding:20px;margin-bottom:16px;
+  display:flex;align-items:center;gap:16px;box-shadow:var(--shadow-lg)}
+.streak-num{font-size:48px;font-weight:800;line-height:1}
+.streak-label{font-size:14px;opacity:.85;margin-top:2px}
+.streak-fire{font-size:40px}
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.quick-action{background:var(--bg-card);border-radius:var(--radius);padding:16px;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:8px;
+  text-align:left;transition:transform var(--transition)}
+.quick-action:active{transform:scale(.97)}
+.quick-action .qa-icon{font-size:28px}
+.quick-action .qa-title{font-size:14px;font-weight:600}
+.quick-action .qa-desc{font-size:12px;color:var(--text-sec)}
+.section-title{font-size:15px;font-weight:700;margin:20px 0 12px;letter-spacing:-0.2px}
+
+/* ═══ VOCABULARY LIST ═══ */
+.search-box{display:flex;align-items:center;gap:10px;background:var(--bg-card);
+  border-radius:var(--radius);padding:10px 14px;margin-bottom:12px;
+  border:1px solid var(--border-light)}
+.search-box input{flex:1;font-size:15px}
+.search-box .search-icon{font-size:18px;color:var(--text-muted)}
+.word-list{display:flex;flex-direction:column;gap:6px}
+.word-row{display:flex;align-items:center;gap:14px;padding:12px 14px;
+  background:var(--bg-card);border-radius:var(--radius-sm);
+  box-shadow:var(--shadow);cursor:pointer;transition:transform var(--transition)}
+.word-row:active{transform:scale(.98)}
+.word-row .wr-hanzi{font-family:var(--font-cn);font-size:26px;font-weight:500;min-width:50px}
+.word-row .wr-info{flex:1;min-width:0}
+.word-row .wr-pinyin{font-size:13px;color:var(--text-sec)}
+.word-row .wr-meaning{font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.word-row .wr-tone{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.tone-color-1{color:var(--tone1)}.tone-color-2{color:var(--tone2)}
+.tone-color-3{color:var(--tone3)}.tone-color-4{color:var(--tone4)}.tone-color-0{color:var(--tone0)}
+.tone-dot-1{background:var(--tone1)}.tone-dot-2{background:var(--tone2)}
+.tone-dot-3{background:var(--tone3)}.tone-dot-4{background:var(--tone4)}.tone-dot-0{background:var(--tone0)}
+
+/* ═══ WORD DETAIL ═══ */
+.detail-screen{padding:0 20px 24px}
+.detail-back{display:flex;align-items:center;gap:6px;padding:14px 0;font-size:15px;color:var(--accent)}
+.detail-hanzi{font-family:var(--font-cn);font-size:72px;font-weight:400;text-align:center;
+  margin:8px 0;line-height:1.2;letter-spacing:4px}
+.detail-pinyin{text-align:center;font-size:20px;font-weight:500;margin-bottom:4px}
+.detail-meaning{text-align:center;font-size:16px;color:var(--text-sec);margin-bottom:20px}
+.detail-audio-btn{display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:0 auto 20px;padding:10px 24px;border-radius:var(--radius-pill);
+  background:var(--accent-light);color:var(--accent);font-weight:600;font-size:14px;
+  transition:transform var(--transition)}
+.detail-audio-btn:active{transform:scale(.95)}
+.detail-section{margin-bottom:16px}
+.detail-section-title{font-size:13px;font-weight:600;color:var(--text-sec);
+  text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.sentence-card{background:var(--bg-card);border-radius:var(--radius-sm);
+  padding:12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.sentence-cn{font-family:var(--font-cn);font-size:17px;margin-bottom:4px}
+.sentence-py{font-size:13px;color:var(--text-sec);margin-bottom:4px}
+.sentence-vi{font-size:14px;font-style:italic;color:var(--text-sec)}
+.detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.detail-action-btn{padding:12px;border-radius:var(--radius);font-weight:600;font-size:14px;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:transform var(--transition)}
+.detail-action-btn:active{transform:scale(.95)}
+.btn-write{background:var(--blue-light);color:var(--blue)}
+.btn-flash{background:var(--green-light);color:var(--green)}
+
+/* ═══ FLASHCARD ═══ */
+.fc-container{display:flex;flex-direction:column;align-items:center;padding:20px;min-height:100%}
+.fc-progress{width:100%;margin-bottom:20px}
+.fc-progress-bar{height:4px;background:var(--border-light);border-radius:2px;overflow:hidden}
+.fc-progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+.fc-progress-text{font-size:12px;color:var(--text-sec);margin-top:6px;text-align:center}
+.fc-card-wrapper{perspective:1000px;width:100%;max-width:340px;aspect-ratio:3/4;margin:0 auto 24px}
+.fc-card{width:100%;height:100%;position:relative;transform-style:preserve-3d;
+  transition:transform 0.5s cubic-bezier(.4,0,.2,1);cursor:pointer}
+.fc-card.flipped{transform:rotateY(180deg)}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);
+  background:var(--bg-card);box-shadow:var(--shadow-lg);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;padding:24px}
+.fc-back{transform:rotateY(180deg)}
+.fc-front .fc-hanzi{font-family:var(--font-cn);font-size:80px;font-weight:400;margin-bottom:8px}
+.fc-front .fc-tap{font-size:13px;color:var(--text-muted)}
+.fc-back .fc-hanzi-sm{font-family:var(--font-cn);font-size:36px;margin-bottom:8px}
+.fc-back .fc-pinyin{font-size:22px;font-weight:500;margin-bottom:4px}
+.fc-back .fc-meaning{font-size:18px;color:var(--text-sec);margin-bottom:12px;text-align:center}
+.fc-back .fc-emoji{font-size:48px;margin-bottom:8px}
+.fc-back .fc-sentence{font-size:13px;color:var(--text-sec);text-align:center;line-height:1.5;
+  max-width:280px}
+.fc-rating{display:flex;gap:8px;width:100%;max-width:340px}
+.fc-rating button{flex:1;padding:14px 8px;border-radius:var(--radius);font-weight:600;
+  font-size:13px;transition:transform var(--transition);display:flex;flex-direction:column;
+  align-items:center;gap:4px}
+.fc-rating button:active{transform:scale(.93)}
+.fc-rating .rate-again{background:#fdeaea;color:#e74c3c}
+.fc-rating .rate-hard{background:#fff4e6;color:#ff9500}
+.fc-rating .rate-good{background:#e8f9ee;color:#34c759}
+.fc-rating .rate-easy{background:#e5f1ff;color:#007aff}
+.fc-rating .rate-interval{font-size:11px;font-weight:400;opacity:.7}
+.fc-done{text-align:center;padding:40px 20px}
+.fc-done-icon{font-size:64px;margin-bottom:16px}
+.fc-done h2{font-size:22px;font-weight:700;margin-bottom:8px}
+.fc-done p{font-size:15px;color:var(--text-sec);line-height:1.5}
+.fc-done-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:24px 0}
+.fc-stat{background:var(--bg-card);border-radius:var(--radius-sm);padding:14px;text-align:center}
+.fc-stat-num{font-size:28px;font-weight:700}
+.fc-stat-label{font-size:12px;color:var(--text-sec);margin-top:4px}
+.fc-done-btn{padding:14px 32px;border-radius:var(--radius-pill);background:var(--accent);
+  color:#fff;font-weight:600;font-size:15px;margin-top:8px;transition:transform var(--transition)}
+.fc-done-btn:active{transform:scale(.95)}
+
+/* ═══ WRITING PRACTICE ═══ */
+.wr-container{display:flex;flex-direction:column;align-items:center;padding:16px 20px}
+.wr-header{text-align:center;margin-bottom:16px}
+.wr-char-info{font-family:var(--font-cn);font-size:24px;margin-bottom:4px}
+.wr-pinyin-info{font-size:15px;color:var(--text-sec)}
+.wr-canvas-wrap{position:relative;width:min(300px,calc(100vw - 40px));
+  aspect-ratio:1;margin:0 auto 16px;background:var(--bg-card);
+  border-radius:var(--radius);box-shadow:var(--shadow-lg);overflow:hidden}
+.wr-canvas-wrap svg{position:absolute;inset:0}
+.wr-grid{position:absolute;inset:0;pointer-events:none}
+.wr-grid line{stroke:var(--border-light);stroke-width:1;stroke-dasharray:6,6}
+.wr-controls{display:flex;gap:10px;margin-bottom:16px}
+.wr-ctrl-btn{padding:10px 20px;border-radius:var(--radius-pill);font-weight:600;font-size:14px;
+  transition:transform var(--transition)}
+.wr-ctrl-btn:active{transform:scale(.95)}
+.wr-ctrl-btn.btn-anim{background:var(--blue-light);color:var(--blue)}
+.wr-ctrl-btn.btn-quiz{background:var(--green-light);color:var(--green)}
+.wr-ctrl-btn.btn-reset{background:var(--border-light);color:var(--text-sec)}
+.wr-feedback{font-size:14px;font-weight:600;text-align:center;min-height:24px;
+  margin-bottom:12px;transition:color .2s}
+.wr-word-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.wr-word-btn{width:40px;height:40px;border-radius:var(--radius-sm);
+  font-family:var(--font-cn);font-size:18px;background:var(--bg-card);
+  border:1px solid var(--border-light);display:flex;align-items:center;justify-content:center;
+  transition:all var(--transition)}
+.wr-word-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ═══ QUIZ GAMES ═══ */
+.quiz-menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 0}
+.quiz-menu-card{background:var(--bg-card);border-radius:var(--radius);padding:20px 16px;
+  box-shadow:var(--shadow);cursor:pointer;transition:transform var(--transition);text-align:center}
+.quiz-menu-card:active{transform:scale(.96)}
+.quiz-menu-icon{font-size:36px;margin-bottom:8px}
+.quiz-menu-title{font-size:15px;font-weight:600;margin-bottom:4px}
+.quiz-menu-desc{font-size:12px;color:var(--text-sec)}
+.quiz-header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.quiz-back{font-size:15px;color:var(--accent);font-weight:600;cursor:pointer}
+.quiz-title{font-size:16px;font-weight:700;flex:1}
+.quiz-score{font-size:14px;font-weight:600;color:var(--accent)}
+.quiz-progress{height:4px;background:var(--border-light);border-radius:2px;overflow:hidden;margin-bottom:24px}
+.quiz-progress-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
+.quiz-question{text-align:center;margin-bottom:28px}
+.quiz-q-label{font-size:12px;color:var(--text-sec);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.quiz-q-hanzi{font-family:var(--font-cn);font-size:64px;font-weight:400;line-height:1.3}
+.quiz-q-text{font-size:20px;font-weight:600;line-height:1.4}
+.quiz-q-pinyin{font-size:16px;color:var(--text-sec);margin-top:4px}
+.quiz-q-audio{display:inline-flex;align-items:center;gap:6px;padding:10px 24px;
+  border-radius:var(--radius-pill);background:var(--accent-light);color:var(--accent);
+  font-weight:600;font-size:15px;cursor:pointer;margin-top:8px;transition:transform var(--transition)}
+.quiz-q-audio:active{transform:scale(.95)}
+.quiz-options{display:flex;flex-direction:column;gap:10px}
+.quiz-opt{padding:16px;border-radius:var(--radius);background:var(--bg-card);
+  box-shadow:var(--shadow);font-size:16px;text-align:left;transition:all .2s;
+  cursor:pointer;border:2px solid transparent;position:relative}
+.quiz-opt:active{transform:scale(.98)}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-light);color:var(--green);font-weight:600}
+.quiz-opt.wrong{border-color:var(--accent);background:#fdeaea;color:var(--accent);font-weight:600}
+.quiz-opt.reveal{border-color:var(--green);opacity:.7}
+.quiz-opt.disabled{pointer-events:none}
+.quiz-opt .opt-hanzi{font-family:var(--font-cn);font-size:24px}
+.quiz-opt .opt-text{font-size:15px}
+.quiz-next{display:flex;justify-content:center;margin-top:20px}
+.quiz-next-btn{padding:12px 32px;border-radius:var(--radius-pill);background:var(--accent);
+  color:#fff;font-weight:600;font-size:15px;transition:transform var(--transition)}
+.quiz-next-btn:active{transform:scale(.95)}
+.quiz-result{text-align:center;padding:32px 20px}
+.quiz-result-icon{font-size:64px;margin-bottom:12px}
+.quiz-result h2{font-size:24px;font-weight:700;margin-bottom:8px}
+.quiz-result p{font-size:15px;color:var(--text-sec);margin-bottom:24px}
+.quiz-result-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:24px}
+.quiz-result-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.quiz-result-btn{padding:12px 24px;border-radius:var(--radius-pill);font-weight:600;font-size:14px;
+  transition:transform var(--transition)}
+.quiz-result-btn:active{transform:scale(.95)}
+.quiz-result-btn.btn-primary{background:var(--accent);color:#fff}
+.quiz-result-btn.btn-secondary{background:var(--border-light);color:var(--text)}
+
+/* ═══ TOAST ═══ */
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-20px);
+  padding:10px 20px;border-radius:var(--radius-pill);font-size:14px;font-weight:600;
+  z-index:999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{background:var(--green);color:#fff}
+.toast.error{background:var(--accent);color:#fff}
+.toast.info{background:var(--blue);color:#fff}
+
+/* ═══ THEME TOGGLE ═══ */
+.theme-btn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:18px;transition:transform var(--transition)}
+.theme-btn:active{transform:scale(.9)}
+
+/* ═══ PROGRESS ═══ */
+.prog-section{margin-bottom:20px}
+.prog-section-title{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.prog-mastery-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-bottom:8px}
+.prog-mastery-bar span{transition:width .5s}
+.prog-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px}
+.prog-legend-item{display:flex;align-items:center;gap:4px}
+.prog-legend-dot{width:10px;height:10px;border-radius:50%}
+.prog-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prog-stat-card{background:var(--bg-card);border-radius:var(--radius-sm);padding:14px;
+  box-shadow:var(--shadow);text-align:center}
+.prog-stat-num{font-size:28px;font-weight:700}
+.prog-stat-label{font-size:12px;color:var(--text-sec);margin-top:2px}
+.prog-cat-row{display:flex;align-items:center;gap:10px;padding:10px 0;
+  border-bottom:1px solid var(--border-light)}
+.prog-cat-row:last-child{border-bottom:none}
+.prog-cat-name{font-size:13px;font-weight:600;min-width:90px}
+.prog-cat-bar-wrap{flex:1;height:8px;background:var(--border-light);border-radius:4px;overflow:hidden}
+.prog-cat-bar{height:100%;border-radius:4px;transition:width .5s}
+.prog-cat-pct{font-size:12px;color:var(--text-sec);min-width:36px;text-align:right}
+
+/* ═══ SETTINGS ═══ */
+.set-group{margin-bottom:20px}
+.set-group-title{font-size:13px;font-weight:600;color:var(--text-sec);text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:8px}
+.set-row{display:flex;align-items:center;justify-content:space-between;padding:14px;
+  background:var(--bg-card);border-radius:var(--radius-sm);margin-bottom:6px;box-shadow:var(--shadow)}
+.set-row-label{font-size:14px;font-weight:500}
+.set-row-desc{font-size:12px;color:var(--text-sec);margin-top:2px}
+.set-row-right{display:flex;align-items:center;gap:8px}
+.set-select{padding:6px 10px;border-radius:var(--radius-sm);background:var(--border-light);
+  font-size:14px;color:var(--text);border:1px solid var(--border)}
+.set-btn-danger{padding:10px 20px;border-radius:var(--radius-pill);background:var(--accent);
+  color:#fff;font-weight:600;font-size:13px}
+.set-version{text-align:center;font-size:12px;color:var(--text-muted);margin-top:16px}
+
+/* ═══ DECKS ═══ */
+.deck-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.deck-card{display:flex;align-items:center;gap:12px;padding:14px;
+  background:var(--bg-card);border-radius:var(--radius-sm);box-shadow:var(--shadow);cursor:pointer;
+  border:2px solid transparent;transition:border-color .2s}
+.deck-card.selected{border-color:var(--accent)}
+.deck-card-info{flex:1;min-width:0}
+.deck-card-name{font-size:15px;font-weight:600}
+.deck-card-meta{font-size:12px;color:var(--text-sec);margin-top:2px}
+.deck-card-due{padding:4px 10px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;
+  background:var(--accent-light);color:var(--accent)}
+.deck-card-actions{display:flex;gap:6px}
+.deck-card-actions button{font-size:16px;padding:4px 6px;background:none;color:var(--text-sec)}
+.deck-create-row{display:flex;gap:8px;margin-bottom:16px}
+.deck-create-row input{flex:1;padding:10px 14px;border-radius:var(--radius-sm);
+  background:var(--bg-card);border:1px solid var(--border);font-size:14px;color:var(--text)}
+.deck-create-row button{padding:10px 20px;border-radius:var(--radius-sm);
+  background:var(--accent);color:#fff;font-weight:600;font-size:14px;white-space:nowrap}
+.deck-pick-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);
+  display:flex;align-items:flex-end;justify-content:center;z-index:150}
+.deck-pick-sheet{width:100%;max-width:480px;max-height:70vh;overflow-y:auto;
+  background:var(--bg);border-radius:var(--radius) var(--radius) 0 0;padding:20px;padding-bottom:80px}
+.deck-pick-sheet h3{font-size:16px;font-weight:700;margin-bottom:12px}
+.deck-pick-item{display:flex;align-items:center;gap:10px;padding:12px;
+  background:var(--bg-card);border-radius:var(--radius-sm);margin-bottom:6px;cursor:pointer;
+  box-shadow:var(--shadow)}
+.deck-pick-item .dpi-check{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:14px}
+.deck-pick-item .dpi-check.checked{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* ═══ CATEGORY FILTER ═══ */
+.cat-pills{display:flex;gap:6px;overflow-x:auto;padding:0 0 10px;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none}
+.cat-pills::-webkit-scrollbar{display:none}
+.cat-pill{padding:6px 14px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;
+  white-space:nowrap;background:var(--bg-card);border:1px solid var(--border);color:var(--text-sec);
+  cursor:pointer;transition:all .2s;flex-shrink:0}
+.cat-pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.bookmark-btn{font-size:20px;cursor:pointer;padding:2px}
+.bookmark-btn.bookmarked{animation:pop .3s}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.3)}100%{transform:scale(1)}}
+
+/* ═══ SUGGESTIONS ═══ */
+.suggest-card{padding:14px;background:var(--accent-light);border-radius:var(--radius-sm);
+  margin-bottom:12px;cursor:pointer}
+.suggest-title{font-size:13px;font-weight:600;color:var(--accent);margin-bottom:4px}
+.suggest-desc{font-size:12px;color:var(--text-sec)}
+
+/* ═══ EXPORT/IMPORT ═══ */
+.export-row{display:flex;gap:8px;margin-bottom:8px}
+.export-btn{flex:1;padding:12px;border-radius:var(--radius-sm);font-size:14px;font-weight:600;
+  text-align:center;cursor:pointer}
+
+/* ═══ EMPTY STATE ═══ */
+.empty-state{text-align:center;padding:48px 24px}
+.empty-state .es-icon{font-size:56px;margin-bottom:12px}
+.empty-state h3{font-size:18px;font-weight:600;margin-bottom:6px}
+.empty-state p{font-size:14px;color:var(--text-sec);line-height:1.5}
+
+/* ═══ RESPONSIVE ═══ */
+@media(min-width:481px){
+  body{background:#e5e5ea}
+  [data-theme="dark"] body{background:#000}
+  .app{border-left:1px solid var(--border);border-right:1px solid var(--border);
+    box-shadow:var(--shadow-lg)}
+  .bottom-nav{border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- HEADER -->
+  <header class="app-header">
+    <h1>HanViet HSK</h1>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="theme-btn" onclick="toggleTheme()" title="Đổi giao diện">🌙</button>
+      <button class="theme-btn" onclick="navTo('scrSettings')" title="Cài đặt">⚙️</button>
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <main class="app-body" id="appBody">
+
+    <!-- S01: HOME -->
+    <section class="screen active" id="scrHome">
+      <div class="streak-card">
+        <div>
+          <div class="streak-num" id="streakNum">0</div>
+          <div class="streak-label">ngày liên tiếp</div>
+        </div>
+        <div class="streak-fire">🔥</div>
+      </div>
+      <div class="quick-actions">
+        <button class="quick-action" onclick="showDeckPicker()">
+          <span class="qa-icon">📇</span>
+          <span class="qa-title">Ôn tập</span>
+          <span class="qa-desc"><span id="dueCount">0</span> thẻ cần ôn</span>
+        </button>
+        <button class="quick-action" onclick="navTo('scrWrite')">
+          <span class="qa-icon">✍️</span>
+          <span class="qa-title">Viết chữ</span>
+          <span class="qa-desc">Luyện nét bút</span>
+        </button>
+        <button class="quick-action" onclick="navTo('scrVocab')">
+          <span class="qa-icon">📖</span>
+          <span class="qa-title">Từ vựng</span>
+          <span class="qa-desc" id="wordCountDesc">156 từ HSK 1</span>
+        </button>
+        <button class="quick-action" onclick="showQuizMenu()">
+          <span class="qa-icon">🎮</span>
+          <span class="qa-title">Trò chơi</span>
+          <span class="qa-desc">Quiz trắc nghiệm</span>
+        </button>
+      </div>
+      <div id="dailySuggestion"></div>
+      <div class="section-title" style="cursor:pointer" onclick="showProgress()">Tiến trình hôm nay <span style="color:var(--accent);font-size:12px">xem thêm →</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;cursor:pointer" onclick="showProgress()">
+        <div class="fc-stat"><div class="fc-stat-num" id="todayReviewed">0</div><div class="fc-stat-label">đã ôn</div></div>
+        <div class="fc-stat"><div class="fc-stat-num" id="todayCorrect">0</div><div class="fc-stat-label">đúng</div></div>
+        <div class="fc-stat"><div class="fc-stat-num" id="todayLearned">0</div><div class="fc-stat-label">đã học</div></div>
+      </div>
+    </section>
+
+    <!-- S04: VOCABULARY LIST -->
+    <section class="screen" id="scrVocab">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Tìm từ: hán tự, pinyin, nghĩa..." oninput="filterWords()">
+      </div>
+      <div class="cat-pills" id="catPills"></div>
+      <div class="word-list" id="wordList"></div>
+    </section>
+
+    <!-- S05: WORD DETAIL -->
+    <section class="screen detail-screen" id="scrDetail">
+      <button class="detail-back" onclick="goBackFromDetail()">← Quay lại</button>
+      <div id="detailContent"></div>
+    </section>
+
+    <!-- S06: FLASHCARD REVIEW -->
+    <section class="screen" id="scrFlash">
+      <div class="fc-container" id="fcContainer"></div>
+    </section>
+
+    <!-- S08: WRITING PRACTICE -->
+    <section class="screen" id="scrWrite">
+      <div class="wr-container" id="wrContainer"></div>
+    </section>
+
+    <!-- S09: QUIZ GAMES -->
+    <section class="screen" id="scrQuiz">
+      <div id="quizContainer"></div>
+    </section>
+
+    <!-- S10: PROGRESS -->
+    <section class="screen" id="scrProgress">
+      <button class="detail-back" onclick="navTo('scrHome')">← Quay lại</button>
+      <div id="progressContainer"></div>
+    </section>
+
+    <!-- S12: DECKS -->
+    <section class="screen" id="scrDecks">
+      <button class="detail-back" onclick="navTo('scrFlash')">← Quay lại</button>
+      <div id="decksContainer"></div>
+    </section>
+
+    <!-- S11: SETTINGS -->
+    <section class="screen" id="scrSettings">
+      <button class="detail-back" onclick="navTo('scrHome')">← Quay lại</button>
+      <div id="settingsContainer"></div>
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-screen="scrHome" onclick="navTo('scrHome')">
+      <span class="nav-icon">🏠</span><span>Trang chủ</span>
+    </button>
+    <button class="nav-item" data-screen="scrVocab" onclick="navTo('scrVocab')">
+      <span class="nav-icon">📖</span><span>Từ vựng</span>
+    </button>
+    <button class="nav-item" data-screen="scrFlash" onclick="showDeckPicker()">
+      <span class="nav-icon">📇</span><span>Thẻ nhớ</span>
+      <span class="nav-badge" id="navBadge" style="display:none">0</span>
+    </button>
+    <button class="nav-item" data-screen="scrQuiz" onclick="showQuizMenu()">
+      <span class="nav-icon">🎮</span><span>Trò chơi</span>
+    </button>
+  </nav>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════════
+   HanViet HSK — Phase 1 Vertical Slice
+   Single HTML file, IndexedDB, SM-2 SRS, Hanzi Writer
+   ═══════════════════════════════════════════════════════════════════ */
+
+// ── HSK 1 Vocabulary Data (20 words for vertical slice) ──────────
+const HSK_WORDS = [
+  {id:1,hanzi:'我',pinyin:'wǒ',tone:[3],meaning_vi:'tôi',meaning_en:'I, me',category:'đại từ',hsk_level:1,image_emoji:'🙋',stroke_count:7},
+  {id:2,hanzi:'你',pinyin:'nǐ',tone:[3],meaning_vi:'bạn, anh/chị',meaning_en:'you',category:'đại từ',hsk_level:1,image_emoji:'👤',stroke_count:7},
+  {id:3,hanzi:'他',pinyin:'tā',tone:[1],meaning_vi:'anh ấy',meaning_en:'he, him',category:'đại từ',hsk_level:1,image_emoji:'👦',stroke_count:5},
+  {id:4,hanzi:'她',pinyin:'tā',tone:[1],meaning_vi:'cô ấy',meaning_en:'she, her',category:'đại từ',hsk_level:1,image_emoji:'👧',stroke_count:6},
+  {id:5,hanzi:'我们',pinyin:'wǒmen',tone:[3,0],meaning_vi:'chúng tôi',meaning_en:'we, us',category:'đại từ',hsk_level:1,image_emoji:'👥',stroke_count:11},
+  {id:6,hanzi:'你们',pinyin:'nǐmen',tone:[3,0],meaning_vi:'các bạn',meaning_en:'you (plural)',category:'đại từ',hsk_level:1,image_emoji:'👫',stroke_count:11},
+  {id:7,hanzi:'他们',pinyin:'tāmen',tone:[1,0],meaning_vi:'họ',meaning_en:'they, them',category:'đại từ',hsk_level:1,image_emoji:'👨‍👩‍👦',stroke_count:9},
+  {id:8,hanzi:'这',pinyin:'zhè',tone:[4],meaning_vi:'đây, này',meaning_en:'this',category:'đại từ',hsk_level:1,image_emoji:'👉',stroke_count:7},
+  {id:9,hanzi:'那',pinyin:'nà',tone:[4],meaning_vi:'đó, kia',meaning_en:'that',category:'đại từ',hsk_level:1,image_emoji:'👈',stroke_count:6},
+  {id:10,hanzi:'哪',pinyin:'nǎ',tone:[3],meaning_vi:'nào',meaning_en:'which',category:'đại từ nghi vấn',hsk_level:1,image_emoji:'❓',stroke_count:9},
+  {id:11,hanzi:'一',pinyin:'yī',tone:[1],meaning_vi:'một',meaning_en:'one',category:'số từ',hsk_level:1,image_emoji:'1️⃣',stroke_count:1},
+  {id:12,hanzi:'二',pinyin:'èr',tone:[4],meaning_vi:'hai',meaning_en:'two',category:'số từ',hsk_level:1,image_emoji:'2️⃣',stroke_count:2},
+  {id:13,hanzi:'三',pinyin:'sān',tone:[1],meaning_vi:'ba',meaning_en:'three',category:'số từ',hsk_level:1,image_emoji:'3️⃣',stroke_count:3},
+  {id:14,hanzi:'四',pinyin:'sì',tone:[4],meaning_vi:'bốn',meaning_en:'four',category:'số từ',hsk_level:1,image_emoji:'4️⃣',stroke_count:5},
+  {id:15,hanzi:'五',pinyin:'wǔ',tone:[3],meaning_vi:'năm',meaning_en:'five',category:'số từ',hsk_level:1,image_emoji:'5️⃣',stroke_count:4},
+  {id:16,hanzi:'六',pinyin:'liù',tone:[4],meaning_vi:'sáu',meaning_en:'six',category:'số từ',hsk_level:1,image_emoji:'6️⃣',stroke_count:4},
+  {id:17,hanzi:'七',pinyin:'qī',tone:[1],meaning_vi:'bảy',meaning_en:'seven',category:'số từ',hsk_level:1,image_emoji:'7️⃣',stroke_count:2},
+  {id:18,hanzi:'八',pinyin:'bā',tone:[1],meaning_vi:'tám',meaning_en:'eight',category:'số từ',hsk_level:1,image_emoji:'8️⃣',stroke_count:2},
+  {id:19,hanzi:'九',pinyin:'jiǔ',tone:[3],meaning_vi:'chín',meaning_en:'nine',category:'số từ',hsk_level:1,image_emoji:'9️⃣',stroke_count:2},
+  {id:20,hanzi:'十',pinyin:'shí',tone:[2],meaning_vi:'mười',meaning_en:'ten',category:'số từ',hsk_level:1,image_emoji:'🔟',stroke_count:2},
+  {id:21,hanzi:'零',pinyin:'líng',tone:[2],meaning_vi:'không, số không',meaning_en:'zero',category:'số từ',hsk_level:1,image_emoji:'0️⃣',stroke_count:13},
+  {id:22,hanzi:'两',pinyin:'liǎng',tone:[3],meaning_vi:'hai (đếm)',meaning_en:'two (with measure word)',category:'số từ',hsk_level:1,image_emoji:'✌️',stroke_count:7},
+  {id:23,hanzi:'几',pinyin:'jǐ',tone:[3],meaning_vi:'mấy',meaning_en:'how many, several',category:'số từ / nghi vấn',hsk_level:1,image_emoji:'🔢',stroke_count:2},
+  {id:24,hanzi:'个',pinyin:'gè',tone:[4],meaning_vi:'cái (lượng từ)',meaning_en:'general measure word',category:'lượng từ',hsk_level:1,image_emoji:'📏',stroke_count:3},
+  {id:25,hanzi:'岁',pinyin:'suì',tone:[4],meaning_vi:'tuổi',meaning_en:'years old',category:'lượng từ',hsk_level:1,image_emoji:'🎂',stroke_count:6},
+  {id:26,hanzi:'本',pinyin:'běn',tone:[3],meaning_vi:'cuốn (lượng từ sách)',meaning_en:'measure word for books',category:'lượng từ',hsk_level:1,image_emoji:'📖',stroke_count:5},
+  {id:27,hanzi:'些',pinyin:'xiē',tone:[1],meaning_vi:'vài, một số',meaning_en:'some',category:'lượng từ',hsk_level:1,image_emoji:'🔸',stroke_count:8},
+  {id:28,hanzi:'块',pinyin:'kuài',tone:[4],meaning_vi:'tệ (tiền), miếng',meaning_en:'yuan, piece',category:'lượng từ',hsk_level:1,image_emoji:'💴',stroke_count:7},
+  {id:29,hanzi:'年',pinyin:'nián',tone:[2],meaning_vi:'năm',meaning_en:'year',category:'danh từ',hsk_level:1,image_emoji:'📅',stroke_count:6},
+  {id:30,hanzi:'月',pinyin:'yuè',tone:[4],meaning_vi:'tháng, trăng',meaning_en:'month, moon',category:'danh từ',hsk_level:1,image_emoji:'🌙',stroke_count:4},
+  {id:31,hanzi:'日',pinyin:'rì',tone:[4],meaning_vi:'ngày, mặt trời',meaning_en:'day, sun',category:'danh từ',hsk_level:1,image_emoji:'☀️',stroke_count:4},
+  {id:32,hanzi:'星期',pinyin:'xīngqī',tone:[1,1],meaning_vi:'tuần',meaning_en:'week',category:'danh từ',hsk_level:1,image_emoji:'📆',stroke_count:17},
+  {id:33,hanzi:'点',pinyin:'diǎn',tone:[3],meaning_vi:'giờ, điểm',meaning_en:"o'clock, point",category:'danh từ',hsk_level:1,image_emoji:'🕐',stroke_count:9},
+  {id:34,hanzi:'分钟',pinyin:'fēnzhōng',tone:[1,1],meaning_vi:'phút',meaning_en:'minute',category:'danh từ',hsk_level:1,image_emoji:'⏱️',stroke_count:14},
+  {id:35,hanzi:'今天',pinyin:'jīntiān',tone:[1,1],meaning_vi:'hôm nay',meaning_en:'today',category:'danh từ',hsk_level:1,image_emoji:'📌',stroke_count:8},
+  {id:36,hanzi:'明天',pinyin:'míngtiān',tone:[2,1],meaning_vi:'ngày mai',meaning_en:'tomorrow',category:'danh từ',hsk_level:1,image_emoji:'🌅',stroke_count:12},
+  {id:37,hanzi:'昨天',pinyin:'zuótiān',tone:[2,1],meaning_vi:'hôm qua',meaning_en:'yesterday',category:'danh từ',hsk_level:1,image_emoji:'⏪',stroke_count:13},
+  {id:38,hanzi:'上午',pinyin:'shàngwǔ',tone:[4,3],meaning_vi:'buổi sáng',meaning_en:'morning',category:'danh từ',hsk_level:1,image_emoji:'🌤️',stroke_count:7},
+  {id:39,hanzi:'中午',pinyin:'zhōngwǔ',tone:[1,3],meaning_vi:'buổi trưa',meaning_en:'noon',category:'danh từ',hsk_level:1,image_emoji:'🌞',stroke_count:8},
+  {id:40,hanzi:'下午',pinyin:'xiàwǔ',tone:[4,3],meaning_vi:'buổi chiều',meaning_en:'afternoon',category:'danh từ',hsk_level:1,image_emoji:'🌇',stroke_count:7},
+  {id:41,hanzi:'时候',pinyin:'shíhou',tone:[2,0],meaning_vi:'lúc, khi',meaning_en:'time, moment',category:'danh từ',hsk_level:1,image_emoji:'⏰',stroke_count:17},
+  {id:42,hanzi:'现在',pinyin:'xiànzài',tone:[4,4],meaning_vi:'bây giờ',meaning_en:'now',category:'danh từ',hsk_level:1,image_emoji:'⏳',stroke_count:14},
+  {id:43,hanzi:'爸爸',pinyin:'bàba',tone:[4,0],meaning_vi:'bố',meaning_en:'father, dad',category:'danh từ',hsk_level:1,image_emoji:'👨',stroke_count:16},
+  {id:44,hanzi:'妈妈',pinyin:'māma',tone:[1,0],meaning_vi:'mẹ',meaning_en:'mother, mom',category:'danh từ',hsk_level:1,image_emoji:'👩',stroke_count:12},
+  {id:45,hanzi:'儿子',pinyin:'érzi',tone:[2,0],meaning_vi:'con trai',meaning_en:'son',category:'danh từ',hsk_level:1,image_emoji:'👦',stroke_count:5},
+  {id:46,hanzi:'女儿',pinyin:"nǚ'ér",tone:[3,2],meaning_vi:'con gái',meaning_en:'daughter',category:'danh từ',hsk_level:1,image_emoji:'👧',stroke_count:5},
+  {id:47,hanzi:'家',pinyin:'jiā',tone:[1],meaning_vi:'nhà, gia đình',meaning_en:'home, family',category:'danh từ',hsk_level:1,image_emoji:'🏠',stroke_count:10},
+  {id:48,hanzi:'人',pinyin:'rén',tone:[2],meaning_vi:'người',meaning_en:'person, people',category:'danh từ',hsk_level:1,image_emoji:'🧑',stroke_count:2},
+  {id:49,hanzi:'朋友',pinyin:'péngyou',tone:[2,0],meaning_vi:'bạn bè',meaning_en:'friend',category:'danh từ',hsk_level:1,image_emoji:'🤝',stroke_count:12},
+  {id:50,hanzi:'同学',pinyin:'tóngxué',tone:[2,2],meaning_vi:'bạn cùng lớp',meaning_en:'classmate',category:'danh từ',hsk_level:1,image_emoji:'🎓',stroke_count:14},
+  {id:51,hanzi:'老师',pinyin:'lǎoshī',tone:[3,1],meaning_vi:'giáo viên',meaning_en:'teacher',category:'danh từ',hsk_level:1,image_emoji:'👨‍🏫',stroke_count:12},
+  {id:52,hanzi:'学生',pinyin:'xuéshēng',tone:[2,1],meaning_vi:'học sinh',meaning_en:'student',category:'danh từ',hsk_level:1,image_emoji:'📚',stroke_count:13},
+  {id:53,hanzi:'先生',pinyin:'xiānshēng',tone:[1,1],meaning_vi:'ông, ngài',meaning_en:'mister, sir',category:'danh từ',hsk_level:1,image_emoji:'🤵',stroke_count:11},
+  {id:54,hanzi:'小姐',pinyin:'xiǎojiě',tone:[3,3],meaning_vi:'cô, tiểu thư',meaning_en:'miss, young lady',category:'danh từ',hsk_level:1,image_emoji:'👩‍💼',stroke_count:11},
+  {id:55,hanzi:'医生',pinyin:'yīshēng',tone:[1,1],meaning_vi:'bác sĩ',meaning_en:'doctor',category:'danh từ',hsk_level:1,image_emoji:'👨‍⚕️',stroke_count:12},
+  {id:56,hanzi:'中国',pinyin:'Zhōngguó',tone:[1,2],meaning_vi:'Trung Quốc',meaning_en:'China',category:'danh từ riêng',hsk_level:1,image_emoji:'🇨🇳',stroke_count:12},
+  {id:57,hanzi:'北京',pinyin:'Běijīng',tone:[3,1],meaning_vi:'Bắc Kinh',meaning_en:'Beijing',category:'danh từ riêng',hsk_level:1,image_emoji:'🏛️',stroke_count:13},
+  {id:58,hanzi:'学校',pinyin:'xuéxiào',tone:[2,4],meaning_vi:'trường học',meaning_en:'school',category:'danh từ',hsk_level:1,image_emoji:'🏫',stroke_count:18},
+  {id:59,hanzi:'医院',pinyin:'yīyuàn',tone:[1,4],meaning_vi:'bệnh viện',meaning_en:'hospital',category:'danh từ',hsk_level:1,image_emoji:'🏥',stroke_count:17},
+  {id:60,hanzi:'商店',pinyin:'shāngdiàn',tone:[1,4],meaning_vi:'cửa hàng',meaning_en:'shop, store',category:'danh từ',hsk_level:1,image_emoji:'🏪',stroke_count:19},
+  {id:61,hanzi:'饭馆',pinyin:'fànguǎn',tone:[4,3],meaning_vi:'nhà hàng',meaning_en:'restaurant',category:'danh từ',hsk_level:1,image_emoji:'🍜',stroke_count:18},
+  {id:62,hanzi:'火车站',pinyin:'huǒchēzhàn',tone:[3,1,4],meaning_vi:'ga tàu hỏa',meaning_en:'train station',category:'danh từ',hsk_level:1,image_emoji:'🚉',stroke_count:14},
+  {id:63,hanzi:'上',pinyin:'shàng',tone:[4],meaning_vi:'trên',meaning_en:'up, on, above',category:'phương vị từ',hsk_level:1,image_emoji:'⬆️',stroke_count:3},
+  {id:64,hanzi:'下',pinyin:'xià',tone:[4],meaning_vi:'dưới',meaning_en:'down, below',category:'phương vị từ',hsk_level:1,image_emoji:'⬇️',stroke_count:3},
+  {id:65,hanzi:'前面',pinyin:'qiánmiàn',tone:[2,4],meaning_vi:'phía trước',meaning_en:'in front of',category:'phương vị từ',hsk_level:1,image_emoji:'⏩',stroke_count:18},
+  {id:66,hanzi:'后面',pinyin:'hòumiàn',tone:[4,4],meaning_vi:'phía sau',meaning_en:'behind',category:'phương vị từ',hsk_level:1,image_emoji:'⏪',stroke_count:15},
+  {id:67,hanzi:'里',pinyin:'lǐ',tone:[3],meaning_vi:'trong, bên trong',meaning_en:'inside',category:'phương vị từ',hsk_level:1,image_emoji:'📥',stroke_count:7},
+  {id:68,hanzi:'书',pinyin:'shū',tone:[1],meaning_vi:'sách',meaning_en:'book',category:'danh từ',hsk_level:1,image_emoji:'📕',stroke_count:4},
+  {id:69,hanzi:'桌子',pinyin:'zhuōzi',tone:[1,0],meaning_vi:'cái bàn',meaning_en:'table, desk',category:'danh từ',hsk_level:1,image_emoji:'🪑',stroke_count:13},
+  {id:70,hanzi:'椅子',pinyin:'yǐzi',tone:[3,0],meaning_vi:'cái ghế',meaning_en:'chair',category:'danh từ',hsk_level:1,image_emoji:'💺',stroke_count:15},
+  {id:71,hanzi:'杯子',pinyin:'bēizi',tone:[1,0],meaning_vi:'cái cốc',meaning_en:'cup, glass',category:'danh từ',hsk_level:1,image_emoji:'🥤',stroke_count:12},
+  {id:72,hanzi:'钱',pinyin:'qián',tone:[2],meaning_vi:'tiền',meaning_en:'money',category:'danh từ',hsk_level:1,image_emoji:'💰',stroke_count:10},
+  {id:73,hanzi:'衣服',pinyin:'yīfu',tone:[1,0],meaning_vi:'quần áo',meaning_en:'clothes',category:'danh từ',hsk_level:1,image_emoji:'👕',stroke_count:14},
+  {id:74,hanzi:'东西',pinyin:'dōngxi',tone:[1,0],meaning_vi:'đồ vật',meaning_en:'thing, stuff',category:'danh từ',hsk_level:1,image_emoji:'📦',stroke_count:13},
+  {id:75,hanzi:'电脑',pinyin:'diànnǎo',tone:[4,3],meaning_vi:'máy tính',meaning_en:'computer',category:'danh từ',hsk_level:1,image_emoji:'💻',stroke_count:15},
+  {id:76,hanzi:'电话',pinyin:'diànhuà',tone:[4,4],meaning_vi:'điện thoại',meaning_en:'telephone',category:'danh từ',hsk_level:1,image_emoji:'📱',stroke_count:13},
+  {id:77,hanzi:'电视',pinyin:'diànshì',tone:[4,4],meaning_vi:'tivi',meaning_en:'television',category:'danh từ',hsk_level:1,image_emoji:'📺',stroke_count:13},
+  {id:78,hanzi:'电影',pinyin:'diànyǐng',tone:[4,3],meaning_vi:'phim',meaning_en:'movie, film',category:'danh từ',hsk_level:1,image_emoji:'🎬',stroke_count:20},
+  {id:79,hanzi:'飞机',pinyin:'fēijī',tone:[1,1],meaning_vi:'máy bay',meaning_en:'airplane',category:'danh từ',hsk_level:1,image_emoji:'✈️',stroke_count:10},
+  {id:80,hanzi:'出租车',pinyin:'chūzūchē',tone:[1,1,1],meaning_vi:'xe taxi',meaning_en:'taxi',category:'danh từ',hsk_level:1,image_emoji:'🚕',stroke_count:17},
+  {id:81,hanzi:'米饭',pinyin:'mǐfàn',tone:[3,4],meaning_vi:'cơm',meaning_en:'rice (cooked)',category:'danh từ',hsk_level:1,image_emoji:'🍚',stroke_count:13},
+  {id:82,hanzi:'菜',pinyin:'cài',tone:[4],meaning_vi:'rau, món ăn',meaning_en:'vegetable, dish',category:'danh từ',hsk_level:1,image_emoji:'🥬',stroke_count:11},
+  {id:83,hanzi:'水果',pinyin:'shuǐguǒ',tone:[3,3],meaning_vi:'trái cây',meaning_en:'fruit',category:'danh từ',hsk_level:1,image_emoji:'🍎',stroke_count:12},
+  {id:84,hanzi:'苹果',pinyin:'píngguǒ',tone:[2,3],meaning_vi:'táo',meaning_en:'apple',category:'danh từ',hsk_level:1,image_emoji:'🍏',stroke_count:16},
+  {id:85,hanzi:'茶',pinyin:'chá',tone:[2],meaning_vi:'trà',meaning_en:'tea',category:'danh từ',hsk_level:1,image_emoji:'🍵',stroke_count:9},
+  {id:86,hanzi:'水',pinyin:'shuǐ',tone:[3],meaning_vi:'nước',meaning_en:'water',category:'danh từ',hsk_level:1,image_emoji:'💧',stroke_count:4},
+  {id:87,hanzi:'天气',pinyin:'tiānqì',tone:[1,4],meaning_vi:'thời tiết',meaning_en:'weather',category:'danh từ',hsk_level:1,image_emoji:'🌤️',stroke_count:10},
+  {id:88,hanzi:'猫',pinyin:'māo',tone:[1],meaning_vi:'con mèo',meaning_en:'cat',category:'danh từ',hsk_level:1,image_emoji:'🐱',stroke_count:11},
+  {id:89,hanzi:'狗',pinyin:'gǒu',tone:[3],meaning_vi:'con chó',meaning_en:'dog',category:'danh từ',hsk_level:1,image_emoji:'🐶',stroke_count:8},
+  {id:90,hanzi:'汉语',pinyin:'hànyǔ',tone:[4,3],meaning_vi:'tiếng Hán',meaning_en:'Chinese language',category:'danh từ',hsk_level:1,image_emoji:'🈷️',stroke_count:12},
+  {id:91,hanzi:'字',pinyin:'zì',tone:[4],meaning_vi:'chữ, ký tự',meaning_en:'character, word',category:'danh từ',hsk_level:1,image_emoji:'✍️',stroke_count:6},
+  {id:92,hanzi:'名字',pinyin:'míngzi',tone:[2,0],meaning_vi:'tên',meaning_en:'name',category:'danh từ',hsk_level:1,image_emoji:'📛',stroke_count:12},
+  {id:93,hanzi:'是',pinyin:'shì',tone:[4],meaning_vi:'là',meaning_en:'to be, is',category:'động từ',hsk_level:1,image_emoji:'✅',stroke_count:9},
+  {id:94,hanzi:'有',pinyin:'yǒu',tone:[3],meaning_vi:'có',meaning_en:'to have',category:'động từ',hsk_level:1,image_emoji:'✋',stroke_count:6},
+  {id:95,hanzi:'看',pinyin:'kàn',tone:[4],meaning_vi:'xem, nhìn',meaning_en:'to look, watch',category:'động từ',hsk_level:1,image_emoji:'👀',stroke_count:9},
+  {id:96,hanzi:'看见',pinyin:'kànjiàn',tone:[4,4],meaning_vi:'nhìn thấy',meaning_en:'to see',category:'động từ',hsk_level:1,image_emoji:'👁️',stroke_count:16},
+  {id:97,hanzi:'听',pinyin:'tīng',tone:[1],meaning_vi:'nghe',meaning_en:'to listen',category:'động từ',hsk_level:1,image_emoji:'👂',stroke_count:7},
+  {id:98,hanzi:'说',pinyin:'shuō',tone:[1],meaning_vi:'nói',meaning_en:'to speak, say',category:'động từ',hsk_level:1,image_emoji:'🗣️',stroke_count:9},
+  {id:99,hanzi:'读',pinyin:'dú',tone:[2],meaning_vi:'đọc',meaning_en:'to read',category:'động từ',hsk_level:1,image_emoji:'📖',stroke_count:10},
+  {id:100,hanzi:'写',pinyin:'xiě',tone:[3],meaning_vi:'viết',meaning_en:'to write',category:'động từ',hsk_level:1,image_emoji:'✏️',stroke_count:5},
+  {id:101,hanzi:'做',pinyin:'zuò',tone:[4],meaning_vi:'làm',meaning_en:'to do, make',category:'động từ',hsk_level:1,image_emoji:'🔨',stroke_count:11},
+  {id:102,hanzi:'吃',pinyin:'chī',tone:[1],meaning_vi:'ăn',meaning_en:'to eat',category:'động từ',hsk_level:1,image_emoji:'🍽️',stroke_count:6},
+  {id:103,hanzi:'喝',pinyin:'hē',tone:[1],meaning_vi:'uống',meaning_en:'to drink',category:'động từ',hsk_level:1,image_emoji:'🥛',stroke_count:12},
+  {id:104,hanzi:'去',pinyin:'qù',tone:[4],meaning_vi:'đi',meaning_en:'to go',category:'động từ',hsk_level:1,image_emoji:'🚶',stroke_count:5},
+  {id:105,hanzi:'来',pinyin:'lái',tone:[2],meaning_vi:'đến',meaning_en:'to come',category:'động từ',hsk_level:1,image_emoji:'🏃',stroke_count:7},
+  {id:106,hanzi:'回',pinyin:'huí',tone:[2],meaning_vi:'về, trở lại',meaning_en:'to return',category:'động từ',hsk_level:1,image_emoji:'↩️',stroke_count:6},
+  {id:107,hanzi:'住',pinyin:'zhù',tone:[4],meaning_vi:'ở, sống',meaning_en:'to live (reside)',category:'động từ',hsk_level:1,image_emoji:'🏡',stroke_count:7},
+  {id:108,hanzi:'买',pinyin:'mǎi',tone:[3],meaning_vi:'mua',meaning_en:'to buy',category:'động từ',hsk_level:1,image_emoji:'🛒',stroke_count:6},
+  {id:109,hanzi:'叫',pinyin:'jiào',tone:[4],meaning_vi:'gọi, tên là',meaning_en:'to call, be called',category:'động từ',hsk_level:1,image_emoji:'📢',stroke_count:5},
+  {id:110,hanzi:'请',pinyin:'qǐng',tone:[3],meaning_vi:'mời, xin',meaning_en:'please, to invite',category:'động từ',hsk_level:1,image_emoji:'🙏',stroke_count:10},
+  {id:111,hanzi:'坐',pinyin:'zuò',tone:[4],meaning_vi:'ngồi',meaning_en:'to sit',category:'động từ',hsk_level:1,image_emoji:'🪑',stroke_count:7},
+  {id:112,hanzi:'开',pinyin:'kāi',tone:[1],meaning_vi:'mở, lái',meaning_en:'to open, drive',category:'động từ',hsk_level:1,image_emoji:'🔓',stroke_count:4},
+  {id:113,hanzi:'打电话',pinyin:'dǎ diànhuà',tone:[3,4,4],meaning_vi:'gọi điện thoại',meaning_en:'to make a phone call',category:'động từ',hsk_level:1,image_emoji:'📞',stroke_count:18},
+  {id:114,hanzi:'认识',pinyin:'rènshi',tone:[4,0],meaning_vi:'quen biết',meaning_en:'to know (a person)',category:'động từ',hsk_level:1,image_emoji:'🤗',stroke_count:11},
+  {id:115,hanzi:'会',pinyin:'huì',tone:[4],meaning_vi:'biết, sẽ',meaning_en:'can, will',category:'động từ',hsk_level:1,image_emoji:'💪',stroke_count:6},
+  {id:116,hanzi:'能',pinyin:'néng',tone:[2],meaning_vi:'có thể',meaning_en:'can, be able to',category:'động từ',hsk_level:1,image_emoji:'🏋️',stroke_count:10},
+  {id:117,hanzi:'想',pinyin:'xiǎng',tone:[3],meaning_vi:'nghĩ, muốn',meaning_en:'to think, want to',category:'động từ',hsk_level:1,image_emoji:'💭',stroke_count:13},
+  {id:118,hanzi:'喜欢',pinyin:'xǐhuan',tone:[3,0],meaning_vi:'thích',meaning_en:'to like',category:'động từ',hsk_level:1,image_emoji:'❤️',stroke_count:24},
+  {id:119,hanzi:'爱',pinyin:'ài',tone:[4],meaning_vi:'yêu',meaning_en:'to love',category:'động từ',hsk_level:1,image_emoji:'💕',stroke_count:10},
+  {id:120,hanzi:'工作',pinyin:'gōngzuò',tone:[1,4],meaning_vi:'làm việc',meaning_en:'to work, job',category:'động từ',hsk_level:1,image_emoji:'💼',stroke_count:14},
+  {id:121,hanzi:'学习',pinyin:'xuéxí',tone:[2,2],meaning_vi:'học tập',meaning_en:'to study',category:'động từ',hsk_level:1,image_emoji:'📝',stroke_count:11},
+  {id:122,hanzi:'睡觉',pinyin:'shuìjiào',tone:[4,4],meaning_vi:'ngủ',meaning_en:'to sleep',category:'động từ',hsk_level:1,image_emoji:'😴',stroke_count:24},
+  {id:123,hanzi:'下雨',pinyin:'xiàyǔ',tone:[4,3],meaning_vi:'mưa',meaning_en:'to rain',category:'động từ',hsk_level:1,image_emoji:'🌧️',stroke_count:11},
+  {id:124,hanzi:'好',pinyin:'hǎo',tone:[3],meaning_vi:'tốt, khỏe',meaning_en:'good, well',category:'tính từ',hsk_level:1,image_emoji:'👍',stroke_count:6},
+  {id:125,hanzi:'大',pinyin:'dà',tone:[4],meaning_vi:'lớn, to',meaning_en:'big, large',category:'tính từ',hsk_level:1,image_emoji:'🐘',stroke_count:3},
+  {id:126,hanzi:'小',pinyin:'xiǎo',tone:[3],meaning_vi:'nhỏ, bé',meaning_en:'small, little',category:'tính từ',hsk_level:1,image_emoji:'🐜',stroke_count:3},
+  {id:127,hanzi:'多',pinyin:'duō',tone:[1],meaning_vi:'nhiều',meaning_en:'many, much',category:'tính từ',hsk_level:1,image_emoji:'📊',stroke_count:6},
+  {id:128,hanzi:'少',pinyin:'shǎo',tone:[3],meaning_vi:'ít',meaning_en:'few, little',category:'tính từ',hsk_level:1,image_emoji:'📉',stroke_count:4},
+  {id:129,hanzi:'冷',pinyin:'lěng',tone:[3],meaning_vi:'lạnh',meaning_en:'cold',category:'tính từ',hsk_level:1,image_emoji:'🥶',stroke_count:7},
+  {id:130,hanzi:'热',pinyin:'rè',tone:[4],meaning_vi:'nóng',meaning_en:'hot',category:'tính từ',hsk_level:1,image_emoji:'🥵',stroke_count:10},
+  {id:131,hanzi:'高兴',pinyin:'gāoxìng',tone:[1,4],meaning_vi:'vui mừng',meaning_en:'happy, glad',category:'tính từ',hsk_level:1,image_emoji:'😄',stroke_count:16},
+  {id:132,hanzi:'漂亮',pinyin:'piàoliang',tone:[4,0],meaning_vi:'đẹp',meaning_en:'beautiful, pretty',category:'tính từ',hsk_level:1,image_emoji:'🌸',stroke_count:25},
+  {id:133,hanzi:'不',pinyin:'bù',tone:[4],meaning_vi:'không',meaning_en:'not, no',category:'phó từ',hsk_level:1,image_emoji:'❌',stroke_count:4},
+  {id:134,hanzi:'没有',pinyin:'méiyǒu',tone:[2,3],meaning_vi:'không có',meaning_en:'not have, did not',category:'phó từ',hsk_level:1,image_emoji:'🚫',stroke_count:13},
+  {id:135,hanzi:'很',pinyin:'hěn',tone:[3],meaning_vi:'rất',meaning_en:'very',category:'phó từ',hsk_level:1,image_emoji:'⭐',stroke_count:9},
+  {id:136,hanzi:'也',pinyin:'yě',tone:[3],meaning_vi:'cũng',meaning_en:'also, too',category:'phó từ',hsk_level:1,image_emoji:'➕',stroke_count:3},
+  {id:137,hanzi:'都',pinyin:'dōu',tone:[1],meaning_vi:'đều',meaning_en:'all, both',category:'phó từ',hsk_level:1,image_emoji:'🔄',stroke_count:10},
+  {id:138,hanzi:'太',pinyin:'tài',tone:[4],meaning_vi:'quá',meaning_en:'too (excessive)',category:'phó từ',hsk_level:1,image_emoji:'🔥',stroke_count:4},
+  {id:139,hanzi:'的',pinyin:'de',tone:[0],meaning_vi:'của (trợ từ)',meaning_en:'possessive particle',category:'trợ từ',hsk_level:1,image_emoji:'🔗',stroke_count:8},
+  {id:140,hanzi:'了',pinyin:'le',tone:[0],meaning_vi:'rồi (trợ từ)',meaning_en:'completed action particle',category:'trợ từ',hsk_level:1,image_emoji:'✔️',stroke_count:2},
+  {id:141,hanzi:'吗',pinyin:'ma',tone:[0],meaning_vi:'không? (nghi vấn)',meaning_en:'question particle',category:'trợ từ',hsk_level:1,image_emoji:'❓',stroke_count:6},
+  {id:142,hanzi:'呢',pinyin:'ne',tone:[0],meaning_vi:'còn... thì sao?',meaning_en:'question particle',category:'trợ từ',hsk_level:1,image_emoji:'🤔',stroke_count:8},
+  {id:143,hanzi:'在',pinyin:'zài',tone:[4],meaning_vi:'ở, tại, đang',meaning_en:'at, in, is doing',category:'giới từ / động từ',hsk_level:1,image_emoji:'📍',stroke_count:6},
+  {id:144,hanzi:'和',pinyin:'hé',tone:[2],meaning_vi:'và',meaning_en:'and',category:'liên từ',hsk_level:1,image_emoji:'🤝',stroke_count:8},
+  {id:145,hanzi:'谁',pinyin:'shéi',tone:[2],meaning_vi:'ai',meaning_en:'who',category:'đại từ nghi vấn',hsk_level:1,image_emoji:'🕵️',stroke_count:10},
+  {id:146,hanzi:'什么',pinyin:'shénme',tone:[2,0],meaning_vi:'cái gì',meaning_en:'what',category:'đại từ nghi vấn',hsk_level:1,image_emoji:'❔',stroke_count:6},
+  {id:147,hanzi:'多少',pinyin:'duōshao',tone:[1,3],meaning_vi:'bao nhiêu',meaning_en:'how many, how much',category:'đại từ nghi vấn',hsk_level:1,image_emoji:'🔢',stroke_count:10},
+  {id:148,hanzi:'怎么',pinyin:'zěnme',tone:[3,0],meaning_vi:'thế nào',meaning_en:'how',category:'đại từ nghi vấn',hsk_level:1,image_emoji:'🧐',stroke_count:13},
+  {id:149,hanzi:'怎么样',pinyin:'zěnmeyàng',tone:[3,0,4],meaning_vi:'thế nào, ra sao',meaning_en:'how is it, how about',category:'đại từ nghi vấn',hsk_level:1,image_emoji:'🤷',stroke_count:19},
+  {id:150,hanzi:'谢谢',pinyin:'xièxie',tone:[4,0],meaning_vi:'cảm ơn',meaning_en:'thank you',category:'thành ngữ',hsk_level:1,image_emoji:'🙏',stroke_count:22},
+  {id:151,hanzi:'不客气',pinyin:'bú kèqi',tone:[2,4,0],meaning_vi:'không có gì',meaning_en:"you're welcome",category:'thành ngữ',hsk_level:1,image_emoji:'😊',stroke_count:13},
+  {id:152,hanzi:'对不起',pinyin:'duìbuqǐ',tone:[4,4,3],meaning_vi:'xin lỗi',meaning_en:'sorry',category:'thành ngữ',hsk_level:1,image_emoji:'😔',stroke_count:12},
+  {id:153,hanzi:'没关系',pinyin:'méi guānxi',tone:[2,1,4],meaning_vi:'không sao',meaning_en:"it's okay",category:'thành ngữ',hsk_level:1,image_emoji:'😌',stroke_count:21},
+  {id:154,hanzi:'再见',pinyin:'zàijiàn',tone:[4,4],meaning_vi:'tạm biệt',meaning_en:'goodbye',category:'thành ngữ',hsk_level:1,image_emoji:'👋',stroke_count:13},
+  {id:155,hanzi:'喂',pinyin:'wèi',tone:[4],meaning_vi:'a lô',meaning_en:'hello (phone)',category:'thán từ',hsk_level:1,image_emoji:'📲',stroke_count:12},
+  {id:156,hanzi:'对',pinyin:'duì',tone:[4],meaning_vi:'đúng, đối với',meaning_en:'correct, towards',category:'tính từ / giới từ',hsk_level:1,image_emoji:'✅',stroke_count:5},
+];
+
+const HSK_SENTENCES = [
+  {id:1001,chinese:'你好！',pinyin:'Nǐ hǎo!',vi:'Xin chào!',en:'Hello!',word_ids:[2,124]},
+  {id:1002,chinese:'你好吗？',pinyin:'Nǐ hǎo ma?',vi:'Bạn khỏe không?',en:'How are you?',word_ids:[2,124,141]},
+  {id:1003,chinese:'谢谢！',pinyin:'Xièxie!',vi:'Cảm ơn!',en:'Thank you!',word_ids:[150]},
+  {id:1004,chinese:'不客气。',pinyin:'Bú kèqi.',vi:'Không có gì.',en:"You're welcome.",word_ids:[151]},
+  {id:1005,chinese:'对不起。',pinyin:'Duìbuqǐ.',vi:'Xin lỗi.',en:'Sorry.',word_ids:[152]},
+  {id:1006,chinese:'没关系。',pinyin:'Méi guānxi.',vi:'Không sao.',en:"It's okay.",word_ids:[153]},
+  {id:1007,chinese:'再见！',pinyin:'Zàijiàn!',vi:'Tạm biệt!',en:'Goodbye!',word_ids:[154]},
+  {id:1008,chinese:'我是学生。',pinyin:'Wǒ shì xuéshēng.',vi:'Tôi là học sinh.',en:'I am a student.',word_ids:[1,93,52]},
+  {id:1009,chinese:'你叫什么名字？',pinyin:'Nǐ jiào shénme míngzi?',vi:'Bạn tên gì?',en:'What is your name?',word_ids:[2,109,146,92]},
+  {id:1010,chinese:'他是老师。',pinyin:'Tā shì lǎoshī.',vi:'Anh ấy là giáo viên.',en:'He is a teacher.',word_ids:[3,93,51]},
+  {id:1011,chinese:'她是医生。',pinyin:'Tā shì yīshēng.',vi:'Cô ấy là bác sĩ.',en:'She is a doctor.',word_ids:[4,93,55]},
+  {id:1012,chinese:'我们是同学。',pinyin:'Wǒmen shì tóngxué.',vi:'Chúng tôi là bạn cùng lớp.',en:'We are classmates.',word_ids:[5,93,50]},
+  {id:1013,chinese:'认识你很高兴。',pinyin:'Rènshi nǐ hěn gāoxìng.',vi:'Rất vui được quen biết bạn.',en:'Nice to meet you.',word_ids:[114,2,135,131]},
+  {id:1014,chinese:'这是我爸爸。',pinyin:'Zhè shì wǒ bàba.',vi:'Đây là bố tôi.',en:'This is my father.',word_ids:[8,93,1,43]},
+  {id:1015,chinese:'我妈妈很漂亮。',pinyin:'Wǒ māma hěn piàoliang.',vi:'Mẹ tôi rất đẹp.',en:'My mother is very beautiful.',word_ids:[1,44,135,132]},
+  {id:1016,chinese:'他有一个儿子。',pinyin:'Tā yǒu yí gè érzi.',vi:'Anh ấy có một con trai.',en:'He has a son.',word_ids:[3,94,11,24,45]},
+  {id:1017,chinese:'她的女儿很小。',pinyin:"Tā de nǚ'ér hěn xiǎo.",vi:'Con gái cô ấy rất nhỏ.',en:'Her daughter is very small.',word_ids:[4,139,46,135,126]},
+  {id:1018,chinese:'我家有五个人。',pinyin:'Wǒ jiā yǒu wǔ gè rén.',vi:'Nhà tôi có năm người.',en:'My family has five people.',word_ids:[1,47,94,15,24,48]},
+  {id:1019,chinese:'今天星期几？',pinyin:'Jīntiān xīngqī jǐ?',vi:'Hôm nay thứ mấy?',en:'What day is today?',word_ids:[35,32,23]},
+  {id:1020,chinese:'现在几点？',pinyin:'Xiànzài jǐ diǎn?',vi:'Bây giờ mấy giờ?',en:'What time is it now?',word_ids:[42,23,33]},
+  {id:1021,chinese:'明天是星期一。',pinyin:'Míngtiān shì xīngqī yī.',vi:'Ngày mai là thứ hai.',en:'Tomorrow is Monday.',word_ids:[36,93,32,11]},
+  {id:1022,chinese:'昨天下午你在哪？',pinyin:'Zuótiān xiàwǔ nǐ zài nǎ?',vi:'Chiều hôm qua bạn ở đâu?',en:'Where were you yesterday afternoon?',word_ids:[37,40,2,143,10]},
+  {id:1023,chinese:'你想吃什么？',pinyin:'Nǐ xiǎng chī shénme?',vi:'Bạn muốn ăn gì?',en:'What do you want to eat?',word_ids:[2,117,102,146]},
+  {id:1024,chinese:'我喝茶。',pinyin:'Wǒ hē chá.',vi:'Tôi uống trà.',en:'I drink tea.',word_ids:[1,103,85]},
+  {id:1025,chinese:'请喝水。',pinyin:'Qǐng hē shuǐ.',vi:'Mời uống nước.',en:'Please have some water.',word_ids:[110,103,86]},
+  {id:1026,chinese:'我喜欢吃米饭。',pinyin:'Wǒ xǐhuan chī mǐfàn.',vi:'Tôi thích ăn cơm.',en:'I like to eat rice.',word_ids:[1,118,102,81]},
+  {id:1027,chinese:'这个苹果很大。',pinyin:'Zhè gè píngguǒ hěn dà.',vi:'Quả táo này rất to.',en:'This apple is very big.',word_ids:[8,24,84,135,125]},
+  {id:1028,chinese:'你想喝水果茶吗？',pinyin:'Nǐ xiǎng hē shuǐguǒ chá ma?',vi:'Bạn muốn uống trà trái cây không?',en:'Would you like fruit tea?',word_ids:[2,117,103,83,85,141]},
+  {id:1029,chinese:'我在学校学习。',pinyin:'Wǒ zài xuéxiào xuéxí.',vi:'Tôi học tập ở trường.',en:'I study at school.',word_ids:[1,143,58,121]},
+  {id:1030,chinese:'你会说汉语吗？',pinyin:'Nǐ huì shuō hànyǔ ma?',vi:'Bạn biết nói tiếng Hán không?',en:'Can you speak Chinese?',word_ids:[2,115,98,90,141]},
+  {id:1031,chinese:'我在读书。',pinyin:'Wǒ zài dú shū.',vi:'Tôi đang đọc sách.',en:'I am reading a book.',word_ids:[1,143,99,68]},
+  {id:1032,chinese:'请写你的名字。',pinyin:'Qǐng xiě nǐ de míngzi.',vi:'Xin hãy viết tên của bạn.',en:'Please write your name.',word_ids:[110,100,2,139,92]},
+  {id:1033,chinese:'这个字怎么读？',pinyin:'Zhè gè zì zěnme dú?',vi:'Chữ này đọc thế nào?',en:'How do you read this character?',word_ids:[8,24,91,148,99]},
+  {id:1034,chinese:'这个多少钱？',pinyin:'Zhè gè duōshao qián?',vi:'Cái này bao nhiêu tiền?',en:'How much is this?',word_ids:[8,24,147,72]},
+  {id:1035,chinese:'我想买衣服。',pinyin:'Wǒ xiǎng mǎi yīfu.',vi:'Tôi muốn mua quần áo.',en:'I want to buy clothes.',word_ids:[1,117,108,73]},
+  {id:1036,chinese:'那个太大了。',pinyin:'Nà gè tài dà le.',vi:'Cái kia quá lớn rồi.',en:'That one is too big.',word_ids:[9,24,138,125,140]},
+  {id:1037,chinese:'你去哪？',pinyin:'Nǐ qù nǎ?',vi:'Bạn đi đâu?',en:'Where are you going?',word_ids:[2,104,10]},
+  {id:1038,chinese:'我坐出租车去。',pinyin:'Wǒ zuò chūzūchē qù.',vi:'Tôi đi taxi.',en:'I take a taxi.',word_ids:[1,111,80,104]},
+  {id:1039,chinese:'他坐飞机来北京。',pinyin:'Tā zuò fēijī lái Běijīng.',vi:'Anh ấy đi máy bay đến Bắc Kinh.',en:'He comes to Beijing by plane.',word_ids:[3,111,79,105,57]},
+  {id:1040,chinese:'火车站在前面。',pinyin:'Huǒchēzhàn zài qiánmiàn.',vi:'Ga tàu ở phía trước.',en:'The train station is in front.',word_ids:[62,143,65]},
+  {id:1041,chinese:'我们回家。',pinyin:'Wǒmen huí jiā.',vi:'Chúng tôi về nhà.',en:'We go home.',word_ids:[5,106,47]},
+  {id:1042,chinese:'你住在哪？',pinyin:'Nǐ zhù zài nǎ?',vi:'Bạn sống ở đâu?',en:'Where do you live?',word_ids:[2,107,143,10]},
+  {id:1043,chinese:'我在工作。',pinyin:'Wǒ zài gōngzuò.',vi:'Tôi đang làm việc.',en:'I am working.',word_ids:[1,143,120]},
+  {id:1044,chinese:'他们在睡觉。',pinyin:'Tāmen zài shuìjiào.',vi:'Họ đang ngủ.',en:'They are sleeping.',word_ids:[7,143,122]},
+  {id:1045,chinese:'我想睡觉了。',pinyin:'Wǒ xiǎng shuìjiào le.',vi:'Tôi muốn đi ngủ rồi.',en:'I want to sleep now.',word_ids:[1,117,122,140]},
+  {id:1046,chinese:'今天天气很好。',pinyin:'Jīntiān tiānqì hěn hǎo.',vi:'Hôm nay thời tiết rất tốt.',en:'The weather is nice today.',word_ids:[35,87,135,124]},
+  {id:1047,chinese:'明天会下雨。',pinyin:'Míngtiān huì xiàyǔ.',vi:'Ngày mai sẽ mưa.',en:'It will rain tomorrow.',word_ids:[36,115,123]},
+  {id:1048,chinese:'今天很冷。',pinyin:'Jīntiān hěn lěng.',vi:'Hôm nay rất lạnh.',en:'It is very cold today.',word_ids:[35,135,129]},
+  {id:1049,chinese:'你喜欢看电影吗？',pinyin:'Nǐ xǐhuan kàn diànyǐng ma?',vi:'Bạn thích xem phim không?',en:'Do you like watching movies?',word_ids:[2,118,95,78,141]},
+  {id:1050,chinese:'我爱我的猫。',pinyin:'Wǒ ài wǒ de māo.',vi:'Tôi yêu con mèo của tôi.',en:'I love my cat.',word_ids:[1,119,1,139,88]},
+  {id:1051,chinese:'她喜欢狗。',pinyin:'Tā xǐhuan gǒu.',vi:'Cô ấy thích chó.',en:'She likes dogs.',word_ids:[4,118,89]},
+  {id:1052,chinese:'喂，你好！',pinyin:'Wèi, nǐ hǎo!',vi:'A lô, xin chào!',en:'Hello! (on phone)',word_ids:[155,2,124]},
+  {id:1053,chinese:'我打电话给他。',pinyin:'Wǒ dǎ diànhuà gěi tā.',vi:'Tôi gọi điện cho anh ấy.',en:'I call him.',word_ids:[1,113,3]},
+  {id:1054,chinese:'一二三四五。',pinyin:'Yī èr sān sì wǔ.',vi:'Một hai ba bốn năm.',en:'One two three four five.',word_ids:[11,12,13,14,15]},
+  {id:1055,chinese:'六七八九十。',pinyin:'Liù qī bā jiǔ shí.',vi:'Sáu bảy tám chín mười.',en:'Six seven eight nine ten.',word_ids:[16,17,18,19,20]},
+  {id:1056,chinese:'你今年多大？',pinyin:'Nǐ jīnnián duō dà?',vi:'Bạn năm nay bao nhiêu tuổi?',en:'How old are you?',word_ids:[2,29,127,125]},
+  {id:1057,chinese:'我二十五岁。',pinyin:'Wǒ èrshíwǔ suì.',vi:'Tôi hai mươi lăm tuổi.',en:'I am 25 years old.',word_ids:[1,12,20,15,25]},
+  {id:1058,chinese:'桌子上有三本书。',pinyin:'Zhuōzi shàng yǒu sān běn shū.',vi:'Trên bàn có ba cuốn sách.',en:'There are three books on the table.',word_ids:[69,63,94,13,26,68]},
+  {id:1059,chinese:'杯子里有水吗？',pinyin:'Bēizi lǐ yǒu shuǐ ma?',vi:'Trong cốc có nước không?',en:'Is there water in the cup?',word_ids:[71,67,94,86,141]},
+  {id:1060,chinese:'商店在医院后面。',pinyin:'Shāngdiàn zài yīyuàn hòumiàn.',vi:'Cửa hàng ở phía sau bệnh viện.',en:'The shop is behind the hospital.',word_ids:[60,143,59,66]},
+  {id:1061,chinese:'椅子在桌子前面。',pinyin:'Yǐzi zài zhuōzi qiánmiàn.',vi:'Ghế ở phía trước bàn.',en:'The chair is in front of the table.',word_ids:[70,143,69,65]},
+  {id:1062,chinese:'他也喜欢看电视。',pinyin:'Tā yě xǐhuan kàn diànshì.',vi:'Anh ấy cũng thích xem tivi.',en:'He also likes watching TV.',word_ids:[3,136,118,95,77]},
+  {id:1063,chinese:'我们都是中国人。',pinyin:'Wǒmen dōu shì Zhōngguó rén.',vi:'Chúng tôi đều là người Trung Quốc.',en:'We are all Chinese.',word_ids:[5,137,93,56,48]},
+  {id:1064,chinese:'那是谁的电脑？',pinyin:'Nà shì shéi de diànnǎo?',vi:'Đó là máy tính của ai?',en:'Whose computer is that?',word_ids:[9,93,145,139,75]},
+  {id:1065,chinese:'我能看看吗？',pinyin:'Wǒ néng kànkan ma?',vi:'Tôi có thể xem được không?',en:'May I have a look?',word_ids:[1,116,95,141]},
+  {id:1066,chinese:'你的朋友做什么工作？',pinyin:'Nǐ de péngyou zuò shénme gōngzuò?',vi:'Bạn của bạn làm nghề gì?',en:'What does your friend do for work?',word_ids:[2,139,49,101,146,120]},
+  {id:1067,chinese:'先生，请坐。',pinyin:'Xiānshēng, qǐng zuò.',vi:'Thưa ông, xin mời ngồi.',en:'Sir, please sit down.',word_ids:[53,110,111]},
+  {id:1068,chinese:'小姐，你想买些什么？',pinyin:'Xiǎojiě, nǐ xiǎng mǎi xiē shénme?',vi:'Thưa cô, bạn muốn mua gì?',en:'Miss, what would you like to buy?',word_ids:[54,2,117,108,27,146]},
+  {id:1069,chinese:'这些东西都很好。',pinyin:'Zhè xiē dōngxi dōu hěn hǎo.',vi:'Những đồ này đều rất tốt.',en:'All of these things are very good.',word_ids:[8,27,74,137,135,124]},
+];
+
+
+// ── IndexedDB ────────────────────────────────────────────────────
+const DB_NAME = 'HanVietHSK';
+const DB_VERSION = 1;
+let db = null;
+let useMemory = false;
+const memStore = {};
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    try {
+      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      req.onupgradeneeded = e => {
+        const d = e.target.result;
+        const words = d.createObjectStore('words', {keyPath:'id'});
+        words.createIndex('by_hanzi','hanzi',{unique:true});
+        words.createIndex('by_pinyin','pinyin');
+        words.createIndex('by_category','category');
+        const sentences = d.createObjectStore('sentences', {keyPath:'id'});
+        sentences.createIndex('by_word','word_ids',{multiEntry:true});
+        const flashcards = d.createObjectStore('flashcards', {keyPath:'id'});
+        flashcards.createIndex('by_deck','deck_id');
+        flashcards.createIndex('by_word','word_id');
+        flashcards.createIndex('by_due',['deck_id','due_date']);
+        d.createObjectStore('decks', {keyPath:'id'});
+        const progress = d.createObjectStore('progress', {keyPath:'word_id'});
+        progress.createIndex('by_mastery','mastery_level');
+        d.createObjectStore('sessions', {keyPath:'id', autoIncrement:true});
+        d.createObjectStore('meta', {keyPath:'key'});
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => { useMemory = true; resolve(null); };
+    } catch(e) { useMemory = true; resolve(null); }
+  });
+}
+
+function memGet(store, key) {
+  if (!memStore[store]) return undefined;
+  const kp = {words:'id',sentences:'id',flashcards:'id',decks:'id',progress:'word_id',sessions:'id',meta:'key'}[store]||'id';
+  return memStore[store].find(r => r[kp] === key);
+}
+
+function idbPut(store, data) {
+  if (useMemory) {
+    if (!memStore[store]) memStore[store] = [];
+    const arr = Array.isArray(data) ? data : [data];
+    const kp = {words:'id',sentences:'id',flashcards:'id',decks:'id',progress:'word_id',sessions:'id',meta:'key'}[store]||'id';
+    arr.forEach(d => {
+      const idx = memStore[store].findIndex(r => r[kp] === d[kp]);
+      if (idx >= 0) memStore[store][idx] = d; else memStore[store].push(d);
+    });
+    return Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    const s = tx.objectStore(store);
+    if (Array.isArray(data)) data.forEach(d => s.put(d));
+    else s.put(data);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+function idbGet(store, key) {
+  if (useMemory) return Promise.resolve(memGet(store, key));
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function idbGetAll(store) {
+  if (useMemory) return Promise.resolve(memStore[store] || []);
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function idbDelete(store, key) {
+  if (useMemory) {
+    if (memStore[store]) {
+      const kp = {words:'id',sentences:'id',flashcards:'id',decks:'id',progress:'word_id',sessions:'id',meta:'key'}[store]||'id';
+      memStore[store] = memStore[store].filter(r => r[kp] !== key);
+    }
+    return Promise.resolve();
+  }
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.objectStore(store).delete(key);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+async function getMeta(key, fallback) {
+  const r = await idbGet('meta', key);
+  return r ? r.value : fallback;
+}
+
+async function setMeta(key, value) {
+  await idbPut('meta', {key, value});
+}
+
+
+// ── Seed Data ────────────────────────────────────────────────────
+async function seedData() {
+  const ver = await getMeta('data_version', 0);
+  if (ver >= 2) return;
+  await idbPut('words', HSK_WORDS);
+  await idbPut('sentences', HSK_SENTENCES);
+  // Create default deck
+  await idbPut('decks', {id:'default', name:'HSK 1', is_default:true, created_at:new Date().toISOString(), card_count:HSK_WORDS.length});
+  // Create flashcard for each word
+  const today = todayStr();
+  const cards = HSK_WORDS.map(w => ({
+    id: 'default_w' + w.id,
+    deck_id: 'default',
+    word_id: w.id,
+    ease_factor: 2.5,
+    interval_days: 0,
+    due_date: today,
+    repetitions: 0,
+    last_reviewed_at: null,
+    last_quality: null
+  }));
+  await idbPut('flashcards', cards);
+  await setMeta('data_version', 2);
+}
+
+
+// ── SM-2 Algorithm ───────────────────────────────────────────────
+function sm2(card, quality) {
+  let {ease_factor, interval_days, repetitions} = card;
+  if (quality < 3) {
+    repetitions = 0;
+    interval_days = 1;
+  } else {
+    if (repetitions === 0) interval_days = 1;
+    else if (repetitions === 1) interval_days = 6;
+    else interval_days = Math.round(interval_days * ease_factor);
+    repetitions++;
+  }
+  ease_factor += 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02);
+  if (ease_factor < 1.3) ease_factor = 1.3;
+  const due = new Date();
+  due.setDate(due.getDate() + interval_days);
+  return {
+    ease_factor: Math.round(ease_factor * 100) / 100,
+    interval_days, repetitions,
+    due_date: due.toISOString().split('T')[0],
+    last_reviewed_at: new Date().toISOString(),
+    last_quality: quality
+  };
+}
+
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function intervalLabel(days) {
+  if (days < 1) return '<1 ngày';
+  if (days === 1) return '1 ngày';
+  if (days < 30) return days + ' ngày';
+  if (days < 365) return Math.round(days/30) + ' tháng';
+  return Math.round(days/365) + ' năm';
+}
+
+
+// ── TTS ──────────────────────────────────────────────────────────
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'zh-CN';
+  u.rate = 0.85;
+  speechSynthesis.speak(u);
+}
+
+
+// ── Navigation ───────────────────────────────────────────────────
+let currentScreen = 'scrHome';
+let detailBackTarget = 'scrVocab';
+
+function navTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.screen === id));
+  currentScreen = id;
+  document.getElementById('appBody').scrollTop = 0;
+  if (id === 'scrVocab') { renderCatPills(); renderWordList(); }
+  if (id === 'scrWrite') initWriting();
+  if (id === 'scrSettings') renderSettings();
+  if (id === 'scrDecks') renderDecks();
+}
+
+
+// ── Theme ────────────────────────────────────────────────────────
+function toggleTheme() {
+  const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+  document.documentElement.setAttribute('data-theme', dark ? '' : 'dark');
+  document.querySelector('.theme-btn').textContent = dark ? '🌙' : '☀️';
+  setMeta('theme', dark ? 'light' : 'dark');
+}
+
+async function loadTheme() {
+  const t = await getMeta('theme', 'light');
+  if (t === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.querySelector('.theme-btn').textContent = '☀️';
+  }
+}
+
+
+// ── Toast ────────────────────────────────────────────────────────
+function showToast(msg, type='info') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+
+// ── Streak ───────────────────────────────────────────────────────
+async function checkStreak() {
+  const today = todayStr();
+  const lastDate = await getMeta('streak_last_date', null);
+  let count = await getMeta('streak_count', 0);
+  if (!lastDate) { count = 0; }
+  else if (lastDate === today) { /* already counted */ }
+  else {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const ys = yesterday.toISOString().split('T')[0];
+    if (lastDate === ys) { /* streak continues on first activity */ }
+    else { count = 0; }
+  }
+  document.getElementById('streakNum').textContent = count;
+  return count;
+}
+
+async function recordActivity() {
+  const today = todayStr();
+  const lastDate = await getMeta('streak_last_date', null);
+  let count = await getMeta('streak_count', 0);
+  if (lastDate !== today) {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const ys = yesterday.toISOString().split('T')[0];
+    count = (lastDate === ys) ? count + 1 : 1;
+    await setMeta('streak_count', count);
+    await setMeta('streak_last_date', today);
+  }
+  document.getElementById('streakNum').textContent = count;
+}
+
+
+// ── Home Screen ──────────────────────────────────────────────────
+let todayStats = {reviewed: 0, correct: 0, learned: 0};
+
+async function updateHome() {
+  const cards = await idbGetAll('flashcards');
+  const today = todayStr();
+  const due = cards.filter(c => c.due_date <= today);
+  document.getElementById('dueCount').textContent = due.length;
+  const badge = document.getElementById('navBadge');
+  if (due.length > 0) { badge.textContent = due.length; badge.style.display = 'flex'; }
+  else { badge.style.display = 'none'; }
+  document.getElementById('todayReviewed').textContent = todayStats.reviewed;
+  document.getElementById('todayCorrect').textContent = todayStats.correct;
+  document.getElementById('todayLearned').textContent = todayStats.learned;
+}
+
+
+// ── Vocabulary List ──────────────────────────────────────────────
+let allWords = [];
+let activeCategory = '';
+let bookmarks = new Set();
+
+async function loadWords() {
+  allWords = await idbGetAll('words');
+  if (!allWords.length) { allWords = HSK_WORDS; }
+  const bk = await getMeta('bookmarks', []);
+  bookmarks = new Set(bk);
+}
+
+function getCategories() {
+  const cats = [...new Set(allWords.map(w => w.category))];
+  return cats;
+}
+
+function renderCatPills() {
+  const cats = getCategories();
+  const el = document.getElementById('catPills');
+  if (!el) return;
+  el.innerHTML = `<span class="cat-pill ${!activeCategory?'active':''}" onclick="setCatFilter('')">Tất cả</span>`
+    + `<span class="cat-pill ${activeCategory==='⭐'?'active':''}" onclick="setCatFilter('⭐')">⭐ Đã lưu</span>`
+    + cats.map(c => `<span class="cat-pill ${activeCategory===c?'active':''}" onclick="setCatFilter('${c}')">${c}</span>`).join('');
+}
+
+function setCatFilter(cat) {
+  activeCategory = cat;
+  renderCatPills();
+  filterWords();
+}
+
+function renderWordList(filter='') {
+  const q = filter.toLowerCase().trim();
+  let filtered = allWords;
+  if (activeCategory === '⭐') {
+    filtered = filtered.filter(w => bookmarks.has(w.id));
+  } else if (activeCategory) {
+    filtered = filtered.filter(w => w.category === activeCategory);
+  }
+  if (q) {
+    filtered = filtered.filter(w => w.hanzi.includes(q) || w.pinyin.toLowerCase().includes(q) || w.meaning_vi.toLowerCase().includes(q) || w.meaning_en.toLowerCase().includes(q));
+  }
+  const list = document.getElementById('wordList');
+  if (!filtered.length) {
+    list.innerHTML = `<div class="empty-state"><div class="es-icon">${activeCategory==='⭐'?'⭐':'🔍'}</div>
+      <h3>${activeCategory==='⭐'?'Chưa có từ nào được lưu':'Không tìm thấy'}</h3>
+      <p>${activeCategory==='⭐'?'Nhấn ⭐ trong chi tiết từ để đánh dấu':'Thử từ khóa khác'}</p></div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(w => {
+    const toneClass = 'tone-dot-' + (w.tone[0] || 0);
+    const starred = bookmarks.has(w.id);
+    return `<div class="word-row" onclick="showDetail(${w.id})">
+      <span class="wr-tone ${toneClass}"></span>
+      <span class="wr-hanzi tone-color-${w.tone[0]||0}">${w.hanzi}</span>
+      <span class="wr-info">
+        <span class="wr-pinyin">${w.pinyin}</span>
+        <span class="wr-meaning">${w.meaning_vi}</span>
+      </span>
+      <span class="bookmark-btn ${starred?'bookmarked':''}" onclick="event.stopPropagation();toggleBookmark(${w.id},this)">${starred?'⭐':'☆'}</span>
+    </div>`;
+  }).join('');
+}
+
+async function toggleBookmark(wordId, el) {
+  if (bookmarks.has(wordId)) {
+    bookmarks.delete(wordId);
+    if (el) { el.textContent = '☆'; el.classList.remove('bookmarked'); }
+    showToast('Đã bỏ đánh dấu', 'info');
+  } else {
+    bookmarks.add(wordId);
+    if (el) { el.textContent = '⭐'; el.classList.add('bookmarked'); }
+    showToast('Đã đánh dấu ⭐', 'success');
+  }
+  await setMeta('bookmarks', [...bookmarks]);
+}
+
+function filterWords() {
+  renderWordList(document.getElementById('searchInput').value);
+}
+
+
+// ── Word Detail ──────────────────────────────────────────────────
+let currentWord = null;
+
+function showDetail(wordId, backTo) {
+  currentWord = allWords.find(w => w.id === wordId);
+  if (!currentWord) return;
+  if (backTo) detailBackTarget = backTo;
+  else detailBackTarget = currentScreen;
+
+  const sentences = HSK_SENTENCES.filter(s => s.word_ids.includes(wordId));
+  const toneClass = 'tone-color-' + (currentWord.tone[0] || 0);
+
+  document.getElementById('detailContent').innerHTML = `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:-8px">
+      <span class="bookmark-btn ${bookmarks.has(currentWord.id)?'bookmarked':''}" style="font-size:28px"
+        onclick="toggleBookmark(${currentWord.id},this)">${bookmarks.has(currentWord.id)?'⭐':'☆'}</span>
+    </div>
+    <div class="detail-hanzi ${toneClass}">${currentWord.hanzi}</div>
+    <div class="detail-pinyin ${toneClass}">${currentWord.pinyin}</div>
+    <div class="detail-meaning">${currentWord.meaning_vi} · ${currentWord.meaning_en}</div>
+    <button class="detail-audio-btn" onclick="speak('${currentWord.hanzi}')">
+      🔊 Nghe phát âm
+    </button>
+    <div class="detail-section">
+      <div class="detail-section-title">📂 Phân loại</div>
+      <div style="font-size:14px;padding:8px 0">${currentWord.image_emoji} ${currentWord.category} · HSK ${currentWord.hsk_level} · ${currentWord.stroke_count} nét</div>
+    </div>
+    ${sentences.length ? `
+    <div class="detail-section">
+      <div class="detail-section-title">📝 Ví dụ</div>
+      ${sentences.map(s => `
+        <div class="sentence-card" onclick="speak('${s.chinese.replace(/'/g,"\\'")}')">
+          <div class="sentence-cn">${s.chinese}</div>
+          <div class="sentence-py">${s.pinyin}</div>
+          <div class="sentence-vi">${s.vi}</div>
+        </div>
+      `).join('')}
+    </div>` : ''}
+    <div class="detail-actions">
+      <button class="detail-action-btn btn-write" onclick="initWritingFor('${currentWord.hanzi}')">✍️ Luyện viết</button>
+      <button class="detail-action-btn btn-flash" onclick="startReviewWord(${currentWord.id})">📇 Ôn từ này</button>
+      <button class="detail-action-btn" onclick="addWordToDeckFromDetail(${currentWord.id})" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text)">📁 Thêm vào deck</button>
+    </div>
+  `;
+  navTo('scrDetail');
+  speak(currentWord.hanzi);
+}
+
+function goBackFromDetail() {
+  navTo(detailBackTarget);
+}
+
+function showRandomWord() {
+  const w = allWords[Math.floor(Math.random() * allWords.length)];
+  showDetail(w.id, 'scrHome');
+}
+
+
+// ── Flashcard Review ─────────────────────────────────────────────
+let reviewQueue = [];
+let reviewIndex = 0;
+let reviewFlipped = false;
+let reviewSessionStats = {total:0, correct:0, wrong:0};
+
+async function startReview(deckId) {
+  const cards = await idbGetAll('flashcards');
+  const today = todayStr();
+  const dId = deckId || activeDeckId || 'default';
+  reviewQueue = cards.filter(c => c.deck_id === dId && c.due_date <= today);
+  if (reviewQueue.length > 30) reviewQueue = reviewQueue.slice(0, 30);
+  if (!reviewQueue.length) {
+    navTo('scrFlash');
+    document.getElementById('fcContainer').innerHTML = `
+      <div class="fc-done">
+        <div class="fc-done-icon">🎉</div>
+        <h2>Hoàn thành!</h2>
+        <p>Không có thẻ nào cần ôn tập.<br>Hãy quay lại sau nhé!</p>
+        <button class="fc-done-btn" onclick="showDeckPicker()">Chọn deck khác</button>
+      </div>`;
+    return;
+  }
+  reviewIndex = 0;
+  reviewFlipped = false;
+  reviewSessionStats = {total:0, correct:0, wrong:0};
+  navTo('scrFlash');
+  renderFlashcard();
+}
+
+async function startReviewWord(wordId) {
+  const cards = await idbGetAll('flashcards');
+  reviewQueue = cards.filter(c => c.word_id === wordId);
+  if (!reviewQueue.length) {
+    showToast('Không tìm thấy thẻ cho từ này', 'info');
+    return;
+  }
+  reviewIndex = 0;
+  reviewFlipped = false;
+  reviewSessionStats = {total:0, correct:0, wrong:0};
+  navTo('scrFlash');
+  renderFlashcard();
+}
+
+function renderFlashcard() {
+  if (reviewIndex >= reviewQueue.length) {
+    renderReviewDone();
+    return;
+  }
+  const card = reviewQueue[reviewIndex];
+  const word = allWords.find(w => w.id === card.word_id);
+  if (!word) { reviewIndex++; renderFlashcard(); return; }
+
+  const sentences = HSK_SENTENCES.filter(s => s.word_ids.includes(word.id));
+  const sen = sentences.length ? sentences[0] : null;
+  const toneClass = 'tone-color-' + (word.tone[0]||0);
+  reviewFlipped = false;
+
+  // Preview intervals
+  const previewAgain = sm2(card, 1);
+  const previewHard = sm2(card, 2);
+  const previewGood = sm2(card, 3);
+  const previewEasy = sm2(card, 5);
+
+  document.getElementById('fcContainer').innerHTML = `
+    <div class="fc-progress">
+      <div class="fc-progress-bar"><div class="fc-progress-fill" style="width:${Math.round((reviewIndex/reviewQueue.length)*100)}%"></div></div>
+      <div class="fc-progress-text">${reviewIndex + 1} / ${reviewQueue.length}</div>
+    </div>
+    <div class="fc-card-wrapper" onclick="flipCard()">
+      <div class="fc-card" id="fcCard">
+        <div class="fc-face fc-front">
+          <div class="fc-hanzi ${toneClass}">${word.hanzi}</div>
+          <div class="fc-tap">nhấn để lật</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-emoji">${word.image_emoji}</div>
+          <div class="fc-hanzi-sm ${toneClass}">${word.hanzi}</div>
+          <div class="fc-pinyin ${toneClass}">${word.pinyin}</div>
+          <div class="fc-meaning">${word.meaning_vi}</div>
+          ${sen ? `<div class="fc-sentence">${sen.chinese}<br><span style="color:var(--text-muted)">${sen.vi}</span></div>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="fc-rating" id="fcRating" style="opacity:0;pointer-events:none">
+      <button class="rate-again" onclick="rateCard(1)">
+        Lại<span class="rate-interval">${intervalLabel(previewAgain.interval_days)}</span>
+      </button>
+      <button class="rate-hard" onclick="rateCard(2)">
+        Khó<span class="rate-interval">${intervalLabel(previewHard.interval_days)}</span>
+      </button>
+      <button class="rate-good" onclick="rateCard(3)">
+        Tốt<span class="rate-interval">${intervalLabel(previewGood.interval_days)}</span>
+      </button>
+      <button class="rate-easy" onclick="rateCard(5)">
+        Dễ<span class="rate-interval">${intervalLabel(previewEasy.interval_days)}</span>
+      </button>
+    </div>
+  `;
+}
+
+function flipCard() {
+  if (reviewFlipped) return;
+  reviewFlipped = true;
+  document.getElementById('fcCard').classList.add('flipped');
+  const word = allWords.find(w => w.id === reviewQueue[reviewIndex].word_id);
+  if (word) speak(word.hanzi);
+  const rating = document.getElementById('fcRating');
+  rating.style.opacity = '1';
+  rating.style.pointerEvents = 'auto';
+}
+
+async function rateCard(quality) {
+  const card = reviewQueue[reviewIndex];
+  const updated = {...card, ...sm2(card, quality)};
+  await idbPut('flashcards', updated);
+
+  // Update progress
+  let prog = await idbGet('progress', card.word_id) || {
+    word_id: card.word_id, times_seen:0, times_correct:0, times_wrong:0,
+    writing_attempts:0, writing_correct:0, mastery_level:'new', last_seen_at:null
+  };
+  prog.times_seen++;
+  if (quality >= 3) prog.times_correct++; else prog.times_wrong++;
+  prog.last_seen_at = new Date().toISOString();
+  const acc = prog.times_correct / prog.times_seen;
+  if (prog.times_seen >= 10 && acc >= 0.9) prog.mastery_level = 'mastered';
+  else if (prog.times_seen >= 3 && acc >= 0.6) prog.mastery_level = 'reviewing';
+  else if (prog.times_seen > 0) prog.mastery_level = 'learning';
+  await idbPut('progress', prog);
+
+  reviewSessionStats.total++;
+  if (quality >= 3) reviewSessionStats.correct++; else reviewSessionStats.wrong++;
+  todayStats.reviewed++;
+  if (quality >= 3) todayStats.correct++;
+
+  await recordActivity();
+  reviewIndex++;
+  renderFlashcard();
+}
+
+function renderReviewDone() {
+  const pct = reviewSessionStats.total > 0 ? Math.round((reviewSessionStats.correct / reviewSessionStats.total) * 100) : 0;
+  document.getElementById('fcContainer').innerHTML = `
+    <div class="fc-done">
+      <div class="fc-done-icon">${pct >= 80 ? '🌟' : pct >= 50 ? '👏' : '💪'}</div>
+      <h2>Hoàn thành ôn tập!</h2>
+      <p>Bạn đã ôn ${reviewSessionStats.total} thẻ</p>
+      <div class="fc-done-stats">
+        <div class="fc-stat"><div class="fc-stat-num" style="color:var(--green)">${reviewSessionStats.correct}</div><div class="fc-stat-label">đúng</div></div>
+        <div class="fc-stat"><div class="fc-stat-num" style="color:var(--accent)">${reviewSessionStats.wrong}</div><div class="fc-stat-label">sai</div></div>
+        <div class="fc-stat"><div class="fc-stat-num" style="color:var(--blue)">${pct}%</div><div class="fc-stat-label">chính xác</div></div>
+      </div>
+      <button class="fc-done-btn" onclick="showDeckPicker()">Chọn deck khác</button>
+      <button class="fc-done-btn" onclick="navTo('scrHome');updateHome()" style="background:var(--bg-card);color:var(--text);margin-top:8px">Về trang chủ</button>
+    </div>`;
+  updateHome();
+}
+
+
+// ── Writing Practice ─────────────────────────────────────────────
+let writerInstance = null;
+let currentWriteChar = null;
+let writeCharIndex = 0;
+
+function getWriteChars() {
+  return allWords.filter(w => w.hanzi.length === 1).map(w => w.hanzi);
+}
+
+function initWriting() {
+  const chars = getWriteChars();
+  if (!chars.length) return;
+  if (!currentWriteChar) currentWriteChar = chars[0];
+  writeCharIndex = chars.indexOf(currentWriteChar);
+  if (writeCharIndex < 0) writeCharIndex = 0;
+  currentWriteChar = chars[writeCharIndex];
+  renderWriting();
+}
+
+function initWritingFor(hanzi) {
+  const ch = hanzi.length === 1 ? hanzi : hanzi[0];
+  currentWriteChar = ch;
+  writeCharIndex = getWriteChars().indexOf(ch);
+  navTo('scrWrite');
+  renderWriting();
+}
+
+function renderWriting() {
+  const chars = getWriteChars();
+  const word = allWords.find(w => w.hanzi === currentWriteChar);
+  const toneClass = word ? 'tone-color-' + (word.tone[0]||0) : '';
+
+  document.getElementById('wrContainer').innerHTML = `
+    <div class="wr-header">
+      <div class="wr-char-info ${toneClass}">${currentWriteChar} ${word ? '· ' + word.pinyin : ''}</div>
+      <div class="wr-pinyin-info">${word ? word.meaning_vi : ''}</div>
+    </div>
+    <div class="wr-canvas-wrap" id="wrCanvasWrap">
+      <svg class="wr-grid" viewBox="0 0 300 300">
+        <line x1="150" y1="0" x2="150" y2="300"/>
+        <line x1="0" y1="150" x2="300" y2="150"/>
+        <line x1="0" y1="0" x2="300" y2="300"/>
+        <line x1="300" y1="0" x2="0" y2="300"/>
+      </svg>
+      <div id="wrTarget"></div>
+    </div>
+    <div class="wr-feedback" id="wrFeedback"></div>
+    <div class="wr-controls">
+      <button class="wr-ctrl-btn btn-anim" onclick="wrAnimate()">▶ Xem mẫu</button>
+      <button class="wr-ctrl-btn btn-quiz" onclick="wrQuiz()">✍ Tập viết</button>
+      <button class="wr-ctrl-btn btn-reset" onclick="wrReset()">↺ Lại</button>
+    </div>
+    <div class="wr-word-nav">
+      ${chars.map((c, i) => {
+        const w = allWords.find(x => x.hanzi === c);
+        const tc = w ? 'tone-color-' + (w.tone[0]||0) : '';
+        return `<button class="wr-word-btn ${i===writeCharIndex?'active':''} ${tc}" onclick="switchWriteChar('${c}',${i})">${c}</button>`;
+      }).join('')}
+    </div>
+  `;
+
+  createWriter();
+}
+
+function createWriter() {
+  if (writerInstance) { writerInstance = null; }
+  const target = document.getElementById('wrTarget');
+  if (!target) return;
+  target.innerHTML = '';
+  const size = Math.min(300, document.getElementById('wrCanvasWrap').clientWidth);
+
+  try {
+    writerInstance = HanziWriter.create('wrTarget', currentWriteChar, {
+      width: size, height: size,
+      padding: 20,
+      showOutline: true,
+      showCharacter: true,
+      strokeAnimationSpeed: 1.2,
+      delayBetweenStrokes: 200,
+      strokeColor: getComputedStyle(document.documentElement).getPropertyValue('--text').trim() || '#333',
+      outlineColor: getComputedStyle(document.documentElement).getPropertyValue('--border').trim() || '#ddd',
+      drawingColor: getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#e74c3c',
+      highlightColor: '#007aff',
+      radicalColor: null,
+      drawingWidth: 6,
+      showHintAfterMisses: 2,
+    });
+  } catch(e) {
+    target.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-sec);font-size:14px">Không tải được dữ liệu nét cho chữ này</div>';
+  }
+}
+
+function wrAnimate() {
+  if (!writerInstance) return;
+  writerInstance.animateCharacter();
+  document.getElementById('wrFeedback').textContent = '';
+}
+
+function wrQuiz() {
+  if (!writerInstance) return;
+  writerInstance.quiz({
+    onMistake: function(data) {
+      document.getElementById('wrFeedback').innerHTML = '<span style="color:var(--accent)">Sai nét! Thử lại...</span>';
+    },
+    onCorrectStroke: function(data) {
+      document.getElementById('wrFeedback').innerHTML = '<span style="color:var(--green)">Đúng! ✓</span>';
+    },
+    onComplete: async function(data) {
+      document.getElementById('wrFeedback').innerHTML = '<span style="color:var(--green)">Hoàn thành! 🎉</span>';
+      showToast('Viết đúng rồi! 🎉', 'success');
+      // Update progress
+      const word = allWords.find(w => w.hanzi === currentWriteChar);
+      if (word) {
+        let prog = await idbGet('progress', word.id) || {
+          word_id:word.id, times_seen:0, times_correct:0, times_wrong:0,
+          writing_attempts:0, writing_correct:0, mastery_level:'new', last_seen_at:null
+        };
+        prog.writing_attempts++;
+        prog.writing_correct++;
+        prog.last_seen_at = new Date().toISOString();
+        await idbPut('progress', prog);
+        todayStats.learned++;
+        await recordActivity();
+      }
+    }
+  });
+  document.getElementById('wrFeedback').innerHTML = '<span style="color:var(--blue)">Hãy viết theo thứ tự nét...</span>';
+}
+
+function wrReset() {
+  createWriter();
+  document.getElementById('wrFeedback').textContent = '';
+}
+
+function switchWriteChar(ch, idx) {
+  currentWriteChar = ch;
+  writeCharIndex = idx;
+  renderWriting();
+  speak(ch);
+}
+
+
+// ── Quiz Games ──────────────────────────────────────────────────
+const QUIZ_TYPES = [
+  {id:'meaning',icon:'📝',title:'Chọn nghĩa',desc:'Xem chữ → chọn nghĩa đúng'},
+  {id:'hanzi',icon:'🀄',title:'Chọn chữ',desc:'Xem nghĩa → chọn chữ đúng'},
+  {id:'listen',icon:'🎧',title:'Nghe & chọn',desc:'Nghe phát âm → chọn chữ đúng'},
+  {id:'sentence',icon:'📖',title:'Ghép câu',desc:'Câu tiếng Trung → chọn nghĩa'},
+];
+let quizCount = 10;
+let quizType = '';
+let quizQuestions = [];
+let quizIndex = 0;
+let quizScore = 0;
+let quizAnswered = false;
+
+function showQuizMenu() {
+  navTo('scrQuiz');
+  document.getElementById('quizContainer').innerHTML = `
+    <div class="section-title" style="margin-bottom:16px">Chọn loại trắc nghiệm</div>
+    <div class="quiz-menu">
+      ${QUIZ_TYPES.map(t => `
+        <div class="quiz-menu-card" onclick="startQuiz('${t.id}')">
+          <div class="quiz-menu-icon">${t.icon}</div>
+          <div class="quiz-menu-title">${t.title}</div>
+          <div class="quiz-menu-desc">${t.desc}</div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function getDistractors(correct, pool, count) {
+  const others = pool.filter(w => w.id !== correct.id);
+  return shuffleArray(others).slice(0, count);
+}
+
+function buildQuizQuestions(type) {
+  const questions = [];
+  if (type === 'sentence') {
+    const pool = shuffleArray(HSK_SENTENCES).slice(0, quizCount);
+    for (const sen of pool) {
+      const distractors = shuffleArray(HSK_SENTENCES.filter(s => s.id !== sen.id)).slice(0, 3);
+      const options = shuffleArray([
+        {text: sen.vi, correct: true},
+        ...distractors.map(d => ({text: d.vi, correct: false}))
+      ]);
+      questions.push({
+        qType: 'sentence',
+        display: {chinese: sen.chinese, pinyin: sen.pinyin},
+        options,
+        correctAnswer: sen.vi
+      });
+    }
+  } else {
+    const pool = shuffleArray(allWords).slice(0, quizCount);
+    for (const word of pool) {
+      const distractors = getDistractors(word, allWords, 3);
+      let options;
+      if (type === 'meaning') {
+        options = shuffleArray([
+          {text: word.meaning_vi, correct: true},
+          ...distractors.map(d => ({text: d.meaning_vi, correct: false}))
+        ]);
+        questions.push({qType:'meaning', display:{hanzi:word.hanzi, tone:word.tone}, options, word});
+      } else if (type === 'hanzi') {
+        options = shuffleArray([
+          {text: word.hanzi, correct: true, pinyin: word.pinyin},
+          ...distractors.map(d => ({text: d.hanzi, correct: false, pinyin: d.pinyin}))
+        ]);
+        questions.push({qType:'hanzi', display:{meaning:word.meaning_vi, emoji:word.image_emoji}, options, word});
+      } else if (type === 'listen') {
+        options = shuffleArray([
+          {text: word.hanzi, correct: true, pinyin: word.pinyin, meaning: word.meaning_vi},
+          ...distractors.map(d => ({text: d.hanzi, correct: false, pinyin: d.pinyin, meaning: d.meaning_vi}))
+        ]);
+        questions.push({qType:'listen', display:{hanzi:word.hanzi}, options, word});
+      }
+    }
+  }
+  return questions;
+}
+
+async function startQuiz(type) {
+  quizCount = await getMeta('quiz_count', 10);
+  quizType = type;
+  quizQuestions = buildQuizQuestions(type);
+  quizIndex = 0;
+  quizScore = 0;
+  quizAnswered = false;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  if (quizIndex >= quizQuestions.length) {
+    renderQuizResult();
+    return;
+  }
+  const q = quizQuestions[quizIndex];
+  const typeInfo = QUIZ_TYPES.find(t => t.id === quizType);
+  quizAnswered = false;
+
+  let questionHTML = '';
+  if (q.qType === 'meaning') {
+    const toneClass = 'tone-color-' + (q.display.tone[0]||0);
+    questionHTML = `
+      <div class="quiz-q-label">Chữ này có nghĩa gì?</div>
+      <div class="quiz-q-hanzi ${toneClass}">${q.display.hanzi}</div>`;
+  } else if (q.qType === 'hanzi') {
+    questionHTML = `
+      <div class="quiz-q-label">Chữ nào đúng?</div>
+      <div style="font-size:40px;margin-bottom:8px">${q.display.emoji}</div>
+      <div class="quiz-q-text">${q.display.meaning}</div>`;
+  } else if (q.qType === 'listen') {
+    questionHTML = `
+      <div class="quiz-q-label">Bạn nghe được chữ gì?</div>
+      <div class="quiz-q-audio" onclick="speak('${q.display.hanzi}')">🔊 Nghe lại</div>`;
+    setTimeout(() => speak(q.display.hanzi), 300);
+  } else if (q.qType === 'sentence') {
+    questionHTML = `
+      <div class="quiz-q-label">Câu này có nghĩa gì?</div>
+      <div class="quiz-q-text" style="font-family:var(--font-cn);font-size:22px">${q.display.chinese}</div>
+      <div class="quiz-q-pinyin">${q.display.pinyin}</div>`;
+  }
+
+  let optionsHTML = '';
+  if (q.qType === 'hanzi' || q.qType === 'listen') {
+    optionsHTML = q.options.map((opt, i) => `
+      <button class="quiz-opt" onclick="answerQuiz(${i})" id="quizOpt${i}">
+        <span class="opt-hanzi">${opt.text}</span>
+        <span class="opt-text" style="margin-left:12px;color:var(--text-sec)">${opt.pinyin || ''}</span>
+      </button>`).join('');
+  } else {
+    optionsHTML = q.options.map((opt, i) => `
+      <button class="quiz-opt" onclick="answerQuiz(${i})" id="quizOpt${i}">
+        <span class="opt-text">${opt.text}</span>
+      </button>`).join('');
+  }
+
+  document.getElementById('quizContainer').innerHTML = `
+    <div class="quiz-header">
+      <span class="quiz-back" onclick="showQuizMenu()">← Quay lại</span>
+      <span class="quiz-title">${typeInfo.icon} ${typeInfo.title}</span>
+      <span class="quiz-score">${quizScore}/${quizQuestions.length}</span>
+    </div>
+    <div class="quiz-progress"><div class="quiz-progress-fill" style="width:${Math.round((quizIndex/quizQuestions.length)*100)}%"></div></div>
+    <div class="quiz-question">${questionHTML}</div>
+    <div class="quiz-options">${optionsHTML}</div>
+    <div class="quiz-next" id="quizNextWrap" style="display:none">
+      <button class="quiz-next-btn" onclick="nextQuizQuestion()">Câu tiếp →</button>
+    </div>`;
+}
+
+async function answerQuiz(idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = quizQuestions[quizIndex];
+  const isCorrect = q.options[idx].correct;
+
+  if (isCorrect) quizScore++;
+
+  q.options.forEach((opt, i) => {
+    const el = document.getElementById('quizOpt' + i);
+    el.classList.add('disabled');
+    if (opt.correct) el.classList.add('correct');
+    if (i === idx && !isCorrect) el.classList.add('wrong');
+  });
+
+  if (q.word) {
+    let prog = await idbGet('progress', q.word.id) || {
+      word_id: q.word.id, times_seen:0, times_correct:0, times_wrong:0,
+      writing_attempts:0, writing_correct:0, mastery_level:'new', last_seen_at:null
+    };
+    prog.times_seen++;
+    if (isCorrect) prog.times_correct++; else prog.times_wrong++;
+    prog.last_seen_at = new Date().toISOString();
+    const acc = prog.times_correct / prog.times_seen;
+    if (prog.times_seen >= 10 && acc >= 0.9) prog.mastery_level = 'mastered';
+    else if (prog.times_seen >= 3 && acc >= 0.6) prog.mastery_level = 'reviewing';
+    else if (prog.times_seen > 0) prog.mastery_level = 'learning';
+    await idbPut('progress', prog);
+  }
+
+  todayStats.reviewed++;
+  if (isCorrect) todayStats.correct++;
+  await recordActivity();
+
+  document.getElementById('quizNextWrap').style.display = 'flex';
+}
+
+function nextQuizQuestion() {
+  quizIndex++;
+  renderQuizQuestion();
+}
+
+function renderQuizResult() {
+  const pct = Math.round((quizScore / quizQuestions.length) * 100);
+  const icon = pct >= 90 ? '🏆' : pct >= 70 ? '🌟' : pct >= 50 ? '👏' : '💪';
+  const msg = pct >= 90 ? 'Xuất sắc!' : pct >= 70 ? 'Giỏi lắm!' : pct >= 50 ? 'Khá tốt!' : 'Cần luyện thêm!';
+  const typeInfo = QUIZ_TYPES.find(t => t.id === quizType);
+
+  document.getElementById('quizContainer').innerHTML = `
+    <div class="quiz-result">
+      <div class="quiz-result-icon">${icon}</div>
+      <h2>${msg}</h2>
+      <p>${typeInfo.title} — ${quizScore}/${quizQuestions.length} câu đúng</p>
+      <div class="quiz-result-stats">
+        <div class="fc-stat"><div class="fc-stat-num" style="color:var(--green)">${quizScore}</div><div class="fc-stat-label">đúng</div></div>
+        <div class="fc-stat"><div class="fc-stat-num" style="color:var(--accent)">${quizQuestions.length - quizScore}</div><div class="fc-stat-label">sai</div></div>
+        <div class="fc-stat"><div class="fc-stat-num" style="color:var(--blue)">${pct}%</div><div class="fc-stat-label">chính xác</div></div>
+      </div>
+      <div class="quiz-result-actions">
+        <button class="quiz-result-btn btn-primary" onclick="startQuiz('${quizType}')">Chơi lại</button>
+        <button class="quiz-result-btn btn-secondary" onclick="showQuizMenu()">Đổi loại</button>
+        <button class="quiz-result-btn btn-secondary" onclick="navTo('scrHome');updateHome()">Về trang chủ</button>
+      </div>
+    </div>`;
+  updateHome();
+}
+
+
+// ── Progress Screen ─────────────────────────────────────────────
+async function showProgress() {
+  navTo('scrProgress');
+  const progs = await idbGetAll('progress');
+  const cards = await idbGetAll('flashcards');
+  const streakCount = await getMeta('streak_count', 0);
+  const totalWords = allWords.length;
+
+  let mastered = 0, reviewing = 0, learning = 0, newW = 0;
+  const catMap = {};
+  for (const w of allWords) {
+    const cat = w.category;
+    if (!catMap[cat]) catMap[cat] = {total:0, learned:0};
+    catMap[cat].total++;
+  }
+
+  for (const p of progs) {
+    if (p.mastery_level === 'mastered') mastered++;
+    else if (p.mastery_level === 'reviewing') reviewing++;
+    else if (p.mastery_level === 'learning') learning++;
+    const w = allWords.find(x => x.id === p.word_id);
+    if (w && (p.mastery_level === 'mastered' || p.mastery_level === 'reviewing')) {
+      if (catMap[w.category]) catMap[w.category].learned++;
+    }
+  }
+  newW = totalWords - mastered - reviewing - learning;
+
+  const totalSeen = progs.reduce((s, p) => s + p.times_seen, 0);
+  const totalCorrect = progs.reduce((s, p) => s + p.times_correct, 0);
+  const accuracy = totalSeen > 0 ? Math.round((totalCorrect / totalSeen) * 100) : 0;
+
+  const mp = mastered/totalWords*100, rp = reviewing/totalWords*100, lp = learning/totalWords*100, np = newW/totalWords*100;
+
+  const catHTML = Object.entries(catMap).map(([cat, data]) => {
+    const pct = data.total > 0 ? Math.round(data.learned / data.total * 100) : 0;
+    const color = pct >= 80 ? 'var(--green)' : pct >= 40 ? 'var(--orange)' : 'var(--accent)';
+    return `<div class="prog-cat-row">
+      <span class="prog-cat-name">${cat}</span>
+      <div class="prog-cat-bar-wrap"><div class="prog-cat-bar" style="width:${pct}%;background:${color}"></div></div>
+      <span class="prog-cat-pct">${data.learned}/${data.total}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('progressContainer').innerHTML = `
+    <div class="section-title" style="margin-bottom:16px">📊 Tiến trình học tập</div>
+
+    <div class="prog-section">
+      <div class="prog-section-title">Mức độ thành thạo</div>
+      <div class="prog-mastery-bar">
+        <span style="width:${mp}%;background:var(--green)" title="Thuộc"></span>
+        <span style="width:${rp}%;background:var(--blue)" title="Đang ôn"></span>
+        <span style="width:${lp}%;background:var(--orange)" title="Đang học"></span>
+        <span style="width:${np}%;background:var(--border-light)" title="Chưa học"></span>
+      </div>
+      <div class="prog-legend">
+        <span class="prog-legend-item"><span class="prog-legend-dot" style="background:var(--green)"></span> Thuộc (${mastered})</span>
+        <span class="prog-legend-item"><span class="prog-legend-dot" style="background:var(--blue)"></span> Đang ôn (${reviewing})</span>
+        <span class="prog-legend-item"><span class="prog-legend-dot" style="background:var(--orange)"></span> Đang học (${learning})</span>
+        <span class="prog-legend-item"><span class="prog-legend-dot" style="background:var(--border-light)"></span> Chưa học (${newW})</span>
+      </div>
+    </div>
+
+    <div class="prog-section">
+      <div class="prog-stat-grid">
+        <div class="prog-stat-card"><div class="prog-stat-num" style="color:var(--accent)">${totalWords}</div><div class="prog-stat-label">tổng từ vựng</div></div>
+        <div class="prog-stat-card"><div class="prog-stat-num" style="color:var(--green)">${accuracy}%</div><div class="prog-stat-label">tỷ lệ đúng</div></div>
+        <div class="prog-stat-card"><div class="prog-stat-num" style="color:var(--orange)">${streakCount}</div><div class="prog-stat-label">ngày liên tiếp</div></div>
+        <div class="prog-stat-card"><div class="prog-stat-num" style="color:var(--blue)">${totalSeen}</div><div class="prog-stat-label">lượt ôn tập</div></div>
+      </div>
+    </div>
+
+    <div class="prog-section">
+      <div class="prog-section-title">Tiến trình theo chủ đề</div>
+      ${catHTML}
+    </div>
+
+    <div class="prog-section">
+      <div class="prog-section-title">Hôm nay</div>
+      <div class="prog-stat-grid">
+        <div class="prog-stat-card"><div class="prog-stat-num">${todayStats.reviewed}</div><div class="prog-stat-label">đã ôn</div></div>
+        <div class="prog-stat-card"><div class="prog-stat-num">${todayStats.correct}</div><div class="prog-stat-label">trả lời đúng</div></div>
+      </div>
+    </div>
+  `;
+}
+
+
+// ── Settings Screen ─────────────────────────────────────────────
+async function renderSettings() {
+  const quizCount = await getMeta('quiz_count', 10);
+  const theme = await getMeta('theme', 'light');
+
+  document.getElementById('settingsContainer').innerHTML = `
+    <div class="section-title" style="margin-bottom:16px">⚙️ Cài đặt</div>
+
+    <div class="set-group">
+      <div class="set-group-title">Trò chơi</div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Số câu mỗi lượt quiz</div>
+          <div class="set-row-desc">Thay đổi sẽ áp dụng cho lượt chơi tiếp theo</div>
+        </div>
+        <div class="set-row-right">
+          <select class="set-select" onchange="setQuizCount(this.value)">
+            <option value="5" ${quizCount==5?'selected':''}>5</option>
+            <option value="10" ${quizCount==10?'selected':''}>10</option>
+            <option value="15" ${quizCount==15?'selected':''}>15</option>
+            <option value="20" ${quizCount==20?'selected':''}>20</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-group-title">Dữ liệu</div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Xóa tiến trình học</div>
+          <div class="set-row-desc">Xóa tất cả progress, flashcard trở về trạng thái ban đầu</div>
+        </div>
+        <div class="set-row-right">
+          <button class="set-btn-danger" onclick="confirmResetProgress()">Xóa</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">Xóa toàn bộ dữ liệu</div>
+          <div class="set-row-desc">Reset app hoàn toàn, bao gồm cả cài đặt</div>
+        </div>
+        <div class="set-row-right">
+          <button class="set-btn-danger" onclick="confirmResetAll()">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-group-title">Sao lưu</div>
+      <div class="export-row">
+        <button class="export-btn" onclick="exportData()" style="background:var(--blue);color:#fff">📤 Xuất dữ liệu</button>
+        <button class="export-btn" onclick="document.getElementById('importFile').click()" style="background:var(--bg-card);border:1px solid var(--border);color:var(--text)">📥 Nhập dữ liệu</button>
+      </div>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <div style="font-size:11px;color:var(--text-muted)">Xuất/nhập tiến trình, flashcard, deck, bookmarks</div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-group-title">Thông tin</div>
+      <div class="set-row">
+        <div>
+          <div class="set-row-label">HanViet HSK</div>
+          <div class="set-row-desc">${allWords.length} từ HSK 1 · ${HSK_SENTENCES.length} câu ví dụ · ${bookmarks.size} đã lưu</div>
+        </div>
+        <div class="set-row-right" style="color:var(--text-sec);font-size:13px">v4.0</div>
+      </div>
+    </div>
+
+    <div class="set-version">Phiên bản 4.0 · Phase 6</div>
+  `;
+}
+
+async function setQuizCount(val) {
+  await setMeta('quiz_count', parseInt(val));
+  showToast('Đã lưu: ' + val + ' câu/lượt', 'success');
+}
+
+function confirmResetProgress() {
+  if (!confirm('Xóa toàn bộ tiến trình học? Hành động này không thể hoàn tác.')) return;
+  resetProgress();
+}
+
+async function resetProgress() {
+  if (useMemory) {
+    memStore.flashcards = [];
+    memStore.progress = [];
+    memStore.sessions = [];
+  } else if (db) {
+    const tx = db.transaction(['flashcards','progress','sessions'], 'readwrite');
+    tx.objectStore('flashcards').clear();
+    tx.objectStore('progress').clear();
+    tx.objectStore('sessions').clear();
+    await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
+  }
+  await seedData();
+  await loadWords();
+  todayStats = {reviewed:0, correct:0, learned:0};
+  showToast('Đã xóa tiến trình!', 'success');
+  renderSettings();
+}
+
+function confirmResetAll() {
+  if (!confirm('Reset toàn bộ app? Tất cả dữ liệu sẽ bị xóa.')) return;
+  resetAll();
+}
+
+async function resetAll() {
+  if (useMemory) {
+    Object.keys(memStore).forEach(k => memStore[k] = []);
+  } else if (db) {
+    const stores = ['words','sentences','flashcards','decks','progress','sessions','meta'];
+    const tx = db.transaction(stores, 'readwrite');
+    stores.forEach(s => tx.objectStore(s).clear());
+    await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
+  }
+  await seedData();
+  await loadWords();
+  await loadTheme();
+  todayStats = {reviewed:0, correct:0, learned:0};
+  showToast('Đã reset app!', 'success');
+  navTo('scrHome');
+  updateHome();
+}
+
+
+// ── Deck Management ─────────────────────────────────────────────
+let activeDeckId = 'default';
+
+async function showDeckPicker() {
+  const decks = await idbGetAll('decks');
+  const cards = await idbGetAll('flashcards');
+  const today = todayStr();
+
+  navTo('scrFlash');
+  const container = document.getElementById('fcContainer');
+  container.innerHTML = `
+    <div style="padding:4px 0">
+      <h2 style="font-size:20px;font-weight:700;margin-bottom:4px">📇 Chọn bộ thẻ</h2>
+      <p style="font-size:13px;color:var(--text-sec);margin-bottom:16px">Chọn deck để ôn tập hoặc quản lý bộ thẻ</p>
+      <div class="deck-list" id="deckPickList"></div>
+      <div style="display:flex;gap:8px">
+        <button onclick="navTo('scrDecks')" style="flex:1;padding:12px;border-radius:var(--radius-sm);
+          background:var(--bg-card);border:1px solid var(--border);font-size:14px;font-weight:500;color:var(--text)">
+          ⚙️ Quản lý deck
+        </button>
+      </div>
+    </div>`;
+
+  const list = document.getElementById('deckPickList');
+  list.innerHTML = decks.map(d => {
+    const deckCards = cards.filter(c => c.deck_id === d.id);
+    const dueCount = deckCards.filter(c => c.due_date <= today).length;
+    return `<div class="deck-card" onclick="startReviewDeck('${d.id}')">
+      <div style="font-size:24px">${d.is_default ? '📚' : '📁'}</div>
+      <div class="deck-card-info">
+        <div class="deck-card-name">${d.name}</div>
+        <div class="deck-card-meta">${deckCards.length} từ</div>
+      </div>
+      ${dueCount > 0 ? `<div class="deck-card-due">${dueCount} cần ôn</div>` : '<div style="font-size:12px;color:var(--text-muted)">✓ Xong</div>'}
+    </div>`;
+  }).join('');
+}
+
+async function startReviewDeck(deckId) {
+  activeDeckId = deckId;
+  const cards = await idbGetAll('flashcards');
+  const today = todayStr();
+  reviewQueue = cards.filter(c => c.deck_id === deckId && c.due_date <= today);
+  if (reviewQueue.length > 30) reviewQueue = reviewQueue.slice(0, 30);
+  if (!reviewQueue.length) {
+    navTo('scrFlash');
+    document.getElementById('fcContainer').innerHTML = `
+      <div class="fc-done">
+        <div class="fc-done-icon">🎉</div>
+        <h2>Hoàn thành!</h2>
+        <p>Không có thẻ nào cần ôn tập trong deck này.<br>Hãy quay lại sau nhé!</p>
+        <button class="fc-done-btn" onclick="showDeckPicker()">Chọn deck khác</button>
+        <button class="fc-done-btn" onclick="navTo('scrHome')" style="background:var(--bg-card);color:var(--text);margin-top:8px">Về trang chủ</button>
+      </div>`;
+    return;
+  }
+  reviewIndex = 0;
+  reviewFlipped = false;
+  reviewSessionStats = {total:0, correct:0, wrong:0};
+  navTo('scrFlash');
+  renderFlashcard();
+}
+
+async function renderDecks() {
+  const decks = await idbGetAll('decks');
+  const cards = await idbGetAll('flashcards');
+  const today = todayStr();
+  const prog = await idbGetAll('progress');
+
+  const container = document.getElementById('decksContainer');
+  container.innerHTML = `
+    <h2 style="font-size:20px;font-weight:700;margin-bottom:16px">📁 Quản lý Deck</h2>
+    <div class="deck-create-row">
+      <input type="text" id="newDeckName" placeholder="Tên deck mới..." maxlength="30">
+      <button onclick="createDeck()">+ Tạo</button>
+    </div>
+    <div class="deck-list" id="deckMgrList"></div>`;
+
+  const list = document.getElementById('deckMgrList');
+  list.innerHTML = decks.map(d => {
+    const deckCards = cards.filter(c => c.deck_id === d.id);
+    const dueCount = deckCards.filter(c => c.due_date <= today).length;
+    const masteredCount = deckCards.filter(c => {
+      const p = prog.find(pr => pr.word_id === c.word_id);
+      return p && p.mastery_level === 'mastered';
+    }).length;
+    return `<div class="deck-card">
+      <div style="font-size:24px">${d.is_default ? '📚' : '📁'}</div>
+      <div class="deck-card-info">
+        <div class="deck-card-name">${d.name}</div>
+        <div class="deck-card-meta">${deckCards.length} từ · ${dueCount} cần ôn · ${masteredCount} thuộc</div>
+      </div>
+      <div class="deck-card-actions">
+        ${!d.is_default ? `<button onclick="editDeckWords('${d.id}')" title="Thêm/bớt từ">📝</button>` : ''}
+        ${!d.is_default ? `<button onclick="confirmDeleteDeck('${d.id}','${d.name.replace(/'/g,"\\'")}')" title="Xóa deck">🗑️</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function createDeck() {
+  const input = document.getElementById('newDeckName');
+  const name = input.value.trim();
+  if (!name) { showToast('Nhập tên deck', 'info'); return; }
+  const decks = await idbGetAll('decks');
+  if (decks.find(d => d.name.toLowerCase() === name.toLowerCase())) {
+    showToast('Deck đã tồn tại', 'info'); return;
+  }
+  const id = 'deck_' + Date.now();
+  await idbPut('decks', {id, name, is_default:false, created_at:new Date().toISOString(), card_count:0});
+  input.value = '';
+  showToast('Đã tạo deck "' + name + '"', 'success');
+  renderDecks();
+}
+
+function confirmDeleteDeck(deckId, deckName) {
+  if (!confirm(`Xóa deck "${deckName}"?\nCác thẻ trong deck sẽ bị xóa. Từ vựng và tiến trình không bị ảnh hưởng.`)) return;
+  deleteDeck(deckId);
+}
+
+async function deleteDeck(deckId) {
+  const cards = await idbGetAll('flashcards');
+  const toDelete = cards.filter(c => c.deck_id === deckId);
+  for (const c of toDelete) await idbDelete('flashcards', c.id);
+  await idbDelete('decks', deckId);
+  showToast('Đã xóa deck', 'success');
+  renderDecks();
+}
+
+async function editDeckWords(deckId) {
+  const deck = await idbGet('decks', deckId);
+  if (!deck) return;
+  const cards = await idbGetAll('flashcards');
+  const deckWordIds = new Set(cards.filter(c => c.deck_id === deckId).map(c => c.word_id));
+
+  const overlay = document.createElement('div');
+  overlay.className = 'deck-pick-overlay';
+  overlay.id = 'deckWordOverlay';
+  overlay.innerHTML = `
+    <div class="deck-pick-sheet">
+      <h3>📝 ${deck.name} — Chọn từ</h3>
+      <div style="margin-bottom:12px">
+        <input type="text" id="deckWordSearch" placeholder="Tìm từ..." oninput="filterDeckWords('${deckId}')"
+          style="width:100%;padding:10px;border-radius:var(--radius-sm);border:1px solid var(--border);
+          background:var(--bg-card);font-size:14px;color:var(--text);box-sizing:border-box">
+      </div>
+      <div id="deckWordList" style="max-height:50vh;overflow-y:auto"></div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button onclick="closeDeckWordPicker()" style="flex:1;padding:12px;border-radius:var(--radius-sm);
+          background:var(--accent);color:#fff;font-weight:600;font-size:14px">Xong</button>
+      </div>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if (e.target === overlay) closeDeckWordPicker(); });
+  renderDeckWordList(deckId, deckWordIds, '');
+}
+
+function renderDeckWordList(deckId, deckWordIds, filter) {
+  const q = filter.toLowerCase().trim();
+  const filtered = q ? allWords.filter(w =>
+    w.hanzi.includes(q) || w.pinyin.toLowerCase().includes(q) || w.meaning_vi.toLowerCase().includes(q)
+  ) : allWords;
+
+  document.getElementById('deckWordList').innerHTML = filtered.map(w => {
+    const inDeck = deckWordIds.has(w.id);
+    return `<div class="deck-pick-item" onclick="toggleDeckWord('${deckId}',${w.id},this)">
+      <div class="dpi-check ${inDeck ? 'checked' : ''}">${inDeck ? '✓' : ''}</div>
+      <span style="font-size:18px" class="tone-color-${w.tone[0]||0}">${w.hanzi}</span>
+      <span style="flex:1;font-size:13px;color:var(--text-sec)">${w.pinyin} · ${w.meaning_vi}</span>
+    </div>`;
+  }).join('');
+}
+
+let _deckWordIds = null;
+async function filterDeckWords(deckId) {
+  if (!_deckWordIds) {
+    const cards = await idbGetAll('flashcards');
+    _deckWordIds = new Set(cards.filter(c => c.deck_id === deckId).map(c => c.word_id));
+  }
+  const val = document.getElementById('deckWordSearch').value;
+  renderDeckWordList(deckId, _deckWordIds, val);
+}
+
+async function toggleDeckWord(deckId, wordId, el) {
+  const cards = await idbGetAll('flashcards');
+  const existing = cards.find(c => c.deck_id === deckId && c.word_id === wordId);
+  const check = el.querySelector('.dpi-check');
+
+  if (existing) {
+    await idbDelete('flashcards', existing.id);
+    check.classList.remove('checked');
+    check.textContent = '';
+    if (_deckWordIds) _deckWordIds.delete(wordId);
+  } else {
+    const today = todayStr();
+    await idbPut('flashcards', {
+      id: deckId + '_w' + wordId,
+      deck_id: deckId, word_id: wordId,
+      ease_factor: 2.5, interval_days: 0, due_date: today,
+      repetitions: 0, last_reviewed_at: null, last_quality: null
+    });
+    check.classList.add('checked');
+    check.textContent = '✓';
+    if (_deckWordIds) _deckWordIds.add(wordId);
+  }
+}
+
+function closeDeckWordPicker() {
+  const overlay = document.getElementById('deckWordOverlay');
+  if (overlay) overlay.remove();
+  _deckWordIds = null;
+  renderDecks();
+}
+
+async function addWordToDeckFromDetail(wordId) {
+  const decks = await idbGetAll('decks');
+  const customDecks = decks.filter(d => !d.is_default);
+  if (!customDecks.length) {
+    showToast('Chưa có deck tùy chỉnh. Tạo deck trước!', 'info');
+    return;
+  }
+  const cards = await idbGetAll('flashcards');
+
+  const overlay = document.createElement('div');
+  overlay.className = 'deck-pick-overlay';
+  overlay.id = 'addToDeckOverlay';
+  overlay.innerHTML = `
+    <div class="deck-pick-sheet">
+      <h3>Thêm vào deck</h3>
+      ${customDecks.map(d => {
+        const inDeck = cards.some(c => c.deck_id === d.id && c.word_id === wordId);
+        return `<div class="deck-pick-item" onclick="toggleWordInDeck('${d.id}',${wordId},this)">
+          <div class="dpi-check ${inDeck ? 'checked' : ''}">${inDeck ? '✓' : ''}</div>
+          <span style="font-size:14px;font-weight:500">${d.name}</span>
+        </div>`;
+      }).join('')}
+      <button onclick="document.getElementById('addToDeckOverlay').remove()"
+        style="width:100%;padding:12px;border-radius:var(--radius-sm);background:var(--accent);color:#fff;
+        font-weight:600;font-size:14px;margin-top:8px">Xong</button>
+    </div>`;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.remove(); });
+}
+
+async function toggleWordInDeck(deckId, wordId, el) {
+  const cards = await idbGetAll('flashcards');
+  const existing = cards.find(c => c.deck_id === deckId && c.word_id === wordId);
+  const check = el.querySelector('.dpi-check');
+
+  if (existing) {
+    await idbDelete('flashcards', existing.id);
+    check.classList.remove('checked');
+    check.textContent = '';
+    showToast('Đã xóa khỏi deck', 'info');
+  } else {
+    const today = todayStr();
+    await idbPut('flashcards', {
+      id: deckId + '_w' + wordId,
+      deck_id: deckId, word_id: wordId,
+      ease_factor: 2.5, interval_days: 0, due_date: today,
+      repetitions: 0, last_reviewed_at: null, last_quality: null
+    });
+    check.classList.add('checked');
+    check.textContent = '✓';
+    showToast('Đã thêm vào deck', 'success');
+  }
+}
+
+
+// ── Export / Import ──────────────────────────────────────────────
+async function exportData() {
+  const data = {
+    version: 4,
+    exported_at: new Date().toISOString(),
+    flashcards: await idbGetAll('flashcards'),
+    decks: await idbGetAll('decks'),
+    progress: await idbGetAll('progress'),
+    meta: await idbGetAll('meta'),
+    bookmarks: [...bookmarks]
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `HanViet_HSK_backup_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Đã xuất dữ liệu', 'success');
+}
+
+async function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (!data.version || !data.flashcards) throw new Error('File không hợp lệ');
+    if (data.flashcards) await idbPut('flashcards', data.flashcards);
+    if (data.decks) await idbPut('decks', data.decks);
+    if (data.progress) await idbPut('progress', data.progress);
+    if (data.meta) {
+      for (const m of data.meta) await idbPut('meta', m);
+    }
+    if (data.bookmarks) {
+      bookmarks = new Set(data.bookmarks);
+      await setMeta('bookmarks', data.bookmarks);
+    }
+    showToast('Đã nhập dữ liệu thành công!', 'success');
+    await loadWords();
+    await updateHome();
+  } catch(e) {
+    showToast('Lỗi nhập: ' + e.message, 'error');
+  }
+  event.target.value = '';
+}
+
+
+// ── Daily Suggestions ───────────────────────────────────────────
+async function updateSuggestions() {
+  const el = document.getElementById('dailySuggestion');
+  if (!el) return;
+  const cards = await idbGetAll('flashcards');
+  const prog = await idbGetAll('progress');
+  const today = todayStr();
+  const dueCards = cards.filter(c => c.due_date <= today);
+  const newWords = prog.filter(p => p.mastery_level === 'new' || !p.mastery_level);
+  const learningWords = prog.filter(p => p.mastery_level === 'learning');
+
+  let html = '';
+  if (dueCards.length >= 10) {
+    html = `<div class="suggest-card" onclick="showDeckPicker()">
+      <div class="suggest-title">📇 ${dueCards.length} thẻ cần ôn tập</div>
+      <div class="suggest-desc">Hãy ôn tập để không quên từ đã học!</div>
+    </div>`;
+  } else if (learningWords.length > 0) {
+    html = `<div class="suggest-card" onclick="showQuizMenu()">
+      <div class="suggest-title">🎮 Chơi quiz để củng cố ${learningWords.length} từ đang học</div>
+      <div class="suggest-desc">Quiz giúp nhớ từ nhanh hơn flashcard</div>
+    </div>`;
+  } else if (dueCards.length > 0) {
+    html = `<div class="suggest-card" onclick="showDeckPicker()">
+      <div class="suggest-title">📇 Còn ${dueCards.length} thẻ cần ôn</div>
+      <div class="suggest-desc">Hoàn thành hết để giữ streak!</div>
+    </div>`;
+  } else {
+    html = `<div class="suggest-card" onclick="showRandomWord()">
+      <div class="suggest-title">🎲 Khám phá từ mới ngẫu nhiên</div>
+      <div class="suggest-desc">Bạn đã ôn xong hôm nay — tuyệt vời!</div>
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+
+// ── App Init ─────────────────────────────────────────────────────
+async function initApp() {
+  try {
+    db = await openDB();
+    await seedData();
+    await loadWords();
+    await loadTheme();
+    await checkStreak();
+    await updateHome();
+    await updateSuggestions();
+    renderWordList();
+  } catch(e) {
+    console.error('Init error:', e);
+    showToast('Lỗi khởi tạo: ' + e.message, 'error');
+    // Fallback: use in-memory data
+    allWords = HSK_WORDS;
+    renderWordList();
+  }
+}
+
+initApp();
+
+// ── PWA: Service Worker + Install ───────────────────────────────
+let deferredInstallPrompt = null;
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    console.log('SW registered:', reg.scope);
+  }).catch(err => {
+    console.log('SW registration skipped:', err.message);
+  });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  showInstallBanner();
+});
+
+function showInstallBanner() {
+  if (document.getElementById('installBanner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'installBanner';
+  banner.innerHTML = `
+    <div style="position:fixed;bottom:72px;left:12px;right:12px;max-width:456px;margin:0 auto;
+      padding:14px 16px;background:var(--bg-card);border-radius:var(--radius);
+      box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:12px;z-index:200;
+      border:1px solid var(--border)">
+      <span style="font-size:28px">📲</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:14px;font-weight:600">Cài đặt HanViet HSK</div>
+        <div style="font-size:12px;color:var(--text-sec)">Dùng offline như app thật</div>
+      </div>
+      <button onclick="installPWA()" style="padding:8px 16px;border-radius:var(--radius-pill);
+        background:var(--accent);color:#fff;font-weight:600;font-size:13px;white-space:nowrap">Cài đặt</button>
+      <button onclick="dismissInstall()" style="font-size:18px;color:var(--text-muted);padding:4px">✕</button>
+    </div>`;
+  document.body.appendChild(banner);
+}
+
+async function installPWA() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  const result = await deferredInstallPrompt.userChoice;
+  if (result.outcome === 'accepted') {
+    showToast('Đã cài đặt HanViet HSK!', 'success');
+  }
+  deferredInstallPrompt = null;
+  dismissInstall();
+}
+
+function dismissInstall() {
+  const b = document.getElementById('installBanner');
+  if (b) b.remove();
+}
+
+window.addEventListener('appinstalled', () => {
+  showToast('HanViet HSK đã được cài đặt!', 'success');
+  deferredInstallPrompt = null;
+  dismissInstall();
+});
+
+window.addEventListener('online', () => showToast('Đã kết nối mạng', 'success'));
+window.addEventListener('offline', () => showToast('Đang offline — dữ liệu vẫn được lưu', 'info'));
+</script>
+</body>
+</html>
