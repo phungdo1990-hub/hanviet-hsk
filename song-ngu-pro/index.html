@@ -338,7 +338,7 @@ const SEEDB=[["please find attached","gửi kèm theo đây","biz"],["for your r
 
 const S=Object.assign({dir:'en-vi',detect:true,domain:'mfg',tone:'auto',keep:true,useGl:true},st.get('ui2',{}));
 if(!DOM[S.domain])S.domain='mfg';
-const SET=Object.assign({engine:'auto',key:'',model:'claude-opus-5-5'},st.get('set',{}));
+const SET=Object.assign({engine:'auto',key:'',model:'claude-opus-5-5',voice:'auto',rate:1},st.get('set',{}));
 let GL=st.get('gl',null);
 if(!GL)GL=[...SEED.map((r,i)=>({id:'s'+i,en:r[0],vi:r[1],dom:'mfg',no:''})),...SEEDB.map((r,i)=>({id:'b'+i,en:r[0],vi:r[1],dom:r[2],no:''}))];
 else if(!st.get('gl2',false))SEED.forEach((r,i)=>{if(!GL.some(g=>g.en.toLowerCase()===r[0].toLowerCase()))GL.push({id:'n'+i,en:r[0],vi:r[1],dom:'mfg',no:''})});
@@ -358,15 +358,15 @@ function engine(){
 const isAI=()=>['claude','key'].includes(engine());
 const engTxt=()=>({claude:'Claude Opus 5.5 · tài khoản claude.ai',key:'Claude API · '+SET.model,free:'Google Translate (miễn phí)',none:'Đang kết nối Claude…'})[engine()];
 function showEng(){$('#engTxt').textContent=engTxt();$('#engDot').classList.toggle('ok',isAI())}
-async function ask(prompt,onText){
+async function ask(prompt,onText,tier='opus'){
  const e=engine();
  if(e==='claude'){
-  try{const o={model:'claude-opus-5-5',modelTier:'complex'};if(onText)o.onText=({text})=>onText(text);const r=await sample(prompt,o);return r.text}
+  try{const o=tier==='opus'?{model:'claude-opus-5-5',modelTier:'complex'}:{modelTier:tier};if(onText)o.onText=({text})=>onText(text);const r=await sample(prompt,o);return r.text}
   catch(err){const c=err&&err.code;throw new Error(c==='rate_limited'?'Claude đang giới hạn tốc độ, thử lại sau ít phút.':c==='not_granted'?'Bạn chưa cho phép trang dùng Claude.':(err&&err.message)||'Lỗi khi gọi Claude')}
  }
  if(e==='key'){
-  const fb=/opus|sonnet/.test(SET.model);
-  const body={model:SET.model,max_tokens:16000,output_config:{effort:'low'},messages:[{role:'user',content:prompt}]};
+  const fb=tier!=='quick'&&/opus|sonnet/.test(SET.model);
+  const body={model:tier==='quick'?'claude-haiku-5-5':tier==='default'&&SET.model==='claude-opus-5-5'?'claude-sonnet-5-5':SET.model,max_tokens:16000,output_config:{effort:'low'},messages:[{role:'user',content:prompt}]};
   if(fb)body.fallbacks='default';
   const h={'content-type':'application/json','x-api-key':SET.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
   if(fb)h['anthropic-beta']='server-side-fallback-2026-07-01';
@@ -379,8 +379,8 @@ async function ask(prompt,onText){
  if(e==='none')throw new Error('Đang kết nối Claude, thử lại sau vài giây.');
  throw new Error('Tính năng này cần Claude. Mở bản trên claude.ai (xem Cài đặt).');
 }
-async function askJSON(prompt){
- const t=await ask(prompt+'\n\nReturn ONLY one valid JSON object. No markdown, no code fences, no commentary.');
+async function askJSON(prompt,tier='default'){
+ const t=await ask(prompt+'\n\nReturn ONLY one valid JSON object. No markdown, no code fences, no commentary.',null,tier);
  const s=t.replace(/```(?:json)?/g,''),a=s.indexOf('{'),b=s.lastIndexOf('}');
  if(a<0||b<a)throw new Error('Phản hồi không đúng định dạng.');
  return JSON.parse(s.slice(a,b+1));
@@ -485,7 +485,7 @@ Produce JSON with this shape:
 "notes":[{"term":"source term or phrase","chosen":"what the translation uses","alts":"other acceptable options, comma separated","why":"short reason in Vietnamese"}],
 "score":0,
 "review":"one or two sentences in Vietnamese: overall quality, and any ambiguity in the source the reader should check"}
-Rules: pairs cover the whole text in order. notes: at most 8, only domain terms, idioms, ambiguous or tricky phrases. score: 0-100 quality of the current translation. Variant labels stay in Vietnamese exactly as given.`);
+Rules: pairs cover the whole text in order. notes: at most 8, only domain terms, idioms, ambiguous or tricky phrases. score: 0-100 quality of the current translation. Variant labels stay in Vietnamese exactly as given.`,'default');
  if(id!==ctl)return;
  renderVariants(arr(j.variants));renderPairs(arr(j.pairs));renderNotes(arr(j.notes),j.review||'');mapSrc(arr(j.pairs));
  if(j.score!==''&&j.score!=null&&Number.isFinite(+j.score)){$('#score').hidden=false;$('#score').textContent=Math.round(+j.score)+'/100'}
@@ -563,10 +563,12 @@ JSON: {"alts":[{"text":"replacement","note":"very short Vietnamese note on nuanc
 function mapSrcKeep(so){srcOf=pieces.length===so.length?so:[]}
 
 function sentenceOf(text,w){return(text.split(/(?<=[.!?\n])\s+/).find(s=>s.includes(w))||'')}
+let LC=st.get('lc',{});
 async function lookup(term,ctx,full){
- const lang=detect(term),dn=DOM[S.domain];
+ const lang=detect(term),dn=DOM[S.domain],key=[S.domain,term.toLowerCase(),(ctx||'').slice(0,80),full?1:0].join('|');
+ if(LC[key])return LC[key];
  if(!isAI())return freeLookup(term,lang);
- return askJSON(`You are a bilingual English–Vietnamese lexicographer (Cambridge/Oxford learner's dictionary quality, plus Vietnamese specialist dictionaries) with expertise in ${dn[1]}.
+ const e=await askJSON(`You are a bilingual English–Vietnamese lexicographer (Cambridge/Oxford learner's dictionary quality, plus Vietnamese specialist dictionaries) with expertise in ${dn[1]}.
 Make a dictionary entry for: "${term}" (${LE[lang]}).${ctx?`\nContext sentence: "${ctx}"`:''}
 JSON shape:
 {"headword":"","ipa_uk":"","ipa_us":"","pos":["noun"],"level":"CEFR level or empty","in_context":"${ctx?'best translation in the context sentence':''}",
@@ -574,7 +576,9 @@ JSON shape:
 "collocations":[""],"synonyms":[""],"antonyms":[""],"family":["related word forms"],
 "examples":[{"src":"real-world style sentence in ${LE[lang]}","tr":"translation"}],
 "note":"usage tip in Vietnamese: common mistakes, false friends, register"}
-Senses: up to ${full?6:4}; put the ${dn[0]} sense first when it exists. examples: ${full?6:3}, prefer ${dn[0]} contexts. IPA only for English headwords.`);
+${full?'Senses: up to 5; put the '+dn[0]+' sense first when it exists. examples: 5, prefer '+dn[0]+' contexts. collocations, synonyms, antonyms, family: up to 6 each.':'Keep it SHORT for speed: senses up to 3 (the '+dn[0]+' sense first when it exists), examples: 2, collocations and synonyms up to 4, antonyms and family may be empty, note under 25 words. Omit example/example_tr inside senses.'} IPA only for English headwords.`,full?'default':'quick');
+ const ks=Object.keys(LC);if(ks.length>300)ks.slice(0,100).forEach(k=>delete LC[k]);
+ LC[key]=e;st.set('lc',LC);return e;
 }
 async function freeLookup(term,lang){
  const to=lang==='en'?'vi':'en',e={headword:term,senses:[],examples:[],synonyms:[],pos:[]};
@@ -588,6 +592,7 @@ async function freeLookup(term,lang){
  e.note='Nguồn: Google Translate và Free Dictionary. Bản claude.ai có nghĩa chuyên ngành đầy đủ hơn.';return e;
 }
 function renderEntry(el,e,ctx){
+ if(e===undefined)return;
  const chips=(t,a)=>arr(a).length?`<div class="cl">${t}</div><div class="wc">${arr(a).map(w=>`<button data-q="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:'';
  el.innerHTML=`<div class="card entry">
  <h2>${esc(e.headword)}</h2>
@@ -598,10 +603,11 @@ function renderEntry(el,e,ctx){
  ${chips('Collocations',e.collocations)}${chips('Đồng nghĩa',e.synonyms)}${chips('Trái nghĩa',e.antonyms)}${chips('Họ từ',e.family)}
  ${arr(e.examples).length?`<div class="cl">Ví dụ song ngữ</div><div class="exs">${arr(e.examples).map(x=>`<div>${esc(x.src)}<i>${esc(x.tr)}</i></div>`).join('')}</div>`:''}
  ${e.note?`<div class="tip">${esc(e.note)}</div>`:''}
- <div class="row" style="margin-top:14px"><button class="pill" data-gl>Thêm vào Glossary</button></div></div>`;
+ <div class="row" style="margin-top:14px"><button class="pill" data-gl>Thêm vào Glossary</button>${e._full||!isAI()?'':'<button class="pill" data-more>Xem chi tiết</button>'}</div></div>`;
  el.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;
   if(t.dataset.q)lookupGo(t.dataset.q,'',el.id==='sqR');
   if(t.dataset.sp)say(t.dataset.sp,detect(t.dataset.sp));
+  if(t.hasAttribute('data-more')){t.textContent='Đang tải chi tiết…';t.disabled=true;lookup(e.headword,el._ctx||'',true).then(x=>{x._full=1;renderEntry(el,x,!!el._ctx)}).catch(er=>{t.textContent=er.message})}
   if(t.hasAttribute('data-gl')){const s=arr(e.senses)[0];const m=e.in_context||(s&&s.meaning)||'';const vi=detect(e.headword)==='vi';addGl(vi?m:e.headword,vi?e.headword:m,S.domain,'')}};
 }
 function lookupGo(t,ctx,inPanel){
@@ -611,7 +617,8 @@ function lookupGo(t,ctx,inPanel){
  if(panel)$('#sqI').value=t;else{$('#dqI').value=t;if(location.hash!=='#dict')location.hash='dict'}
  REC=[t,...REC.filter(x=>x.toLowerCase()!==t.toLowerCase())].slice(0,12);st.set('rec',REC);renderRec();
  el.innerHTML='<div class="load">Đang tra “'+esc(t)+'”…</div>';
- lookup(t,ctx||'',!panel).then(e=>renderEntry(el,e,!!ctx)).catch(e=>{el.innerHTML='<p class="empty err">'+esc(e.message)+'</p>'});
+ el._ctx=ctx||'';const t0=Date.now();
+ lookup(t,ctx||'',false).then(e=>{renderEntry(el,e,!!ctx);const s=((Date.now()-t0)/1000).toFixed(1);if(Date.now()-t0>300)console.log('lookup',s)}).catch(e=>{el.innerHTML='<p class="empty err">'+esc(e.message)+'</p>'});
 }
 function renderRec(){$('#rec').innerHTML=REC.map(w=>`<button class="pill" data-r="${esc(w)}">${esc(w)}</button>`).join('')}
 $('#rec').onclick=e=>{const b=e.target.closest('[data-r]');if(b)lookupGo(b.dataset.r,'',false)};
@@ -688,8 +695,21 @@ $('#hClr').onclick=()=>sheet(`<div class="sh"><button class="tbtn l" data-close>
  b.querySelector('#hA').onclick=()=>{HI=[];st.set('hist',HI);renderHist();favIc();closeSheet()}});
 
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Đã sao chép')}catch(e){const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast(msg||'Đã sao chép')}catch(_){toast('Không sao chép được')}a.remove()}}
+const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let VO=[];const loadV=()=>{try{VO=speechSynthesis.getVoices()}catch(e){}};loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}
+function bestVoice(lang){
+ const pre=lang==='vi'?'vi':'en',vs=VO.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(pre));
+ const score=v=>(/premium/i.test(v.name+v.voiceURI)?4:0)+(/enhanced/i.test(v.name+v.voiceURI)?3:0)+(lang==='en'&&/en-US/i.test(v.lang)?1:0)+(v.localService?1:0)+(/siri|samantha|ava|linh/i.test(v.name)?1:0);
+ return vs.sort((a,b)=>score(b)-score(a))[0];
+}
+function sysSay(t,lang){
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang==='vi'?'vi-VN':'en-US';u.volume=1;u.rate=SET.rate||1;u.pitch=1;
+ const v=bestVoice(lang);if(v)u.voice=v;speechSynthesis.speak(u);
+}
 async function say(t,lang){
  t=(t||'').trim().slice(0,2000);if(!t)return;
+ const useSys=SET.voice==='system'||(SET.voice!=='claude'&&iOS)||!tts;
+ if(useSys&&'speechSynthesis'in window){try{sysSay(t,lang);return}catch(e){}}
  if(tts){try{await tts.speak(t,{language:lang==='vi'?'vi':'en'});return}catch(e){if(e&&e.code==='not_granted')tts=null;else return}}
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=lang==='vi'?'vi-VN':'en-US';const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith(u.lang.slice(0,2)));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){toast('Thiết bị không hỗ trợ đọc to')}
 }
@@ -714,13 +734,16 @@ $('#setBtn').onclick=()=>sheet(`<div class="sh"><span class="tbtn l"></span><h3>
  <div class="list" style="margin-bottom:14px"><div class="li"><span class="dot${isAI()?' ok':''}"></span><span class="m"><span class="t1">Nguồn dịch hiện tại</span><span class="t2">${esc(engTxt())}</span></span></div>
  <label class="li"><span class="m"><span class="t1">Tự nhận diện ngôn ngữ</span><span class="t2">Tự đổi chiều khi bạn gõ tiếng Việt hoặc tiếng Anh</span></span><input type="checkbox" id="sD" ${S.detect?'checked':''} style="width:24px;height:24px;accent-color:var(--blue)"></label></div>
  ${onClaude()?'':`<div class="tip" style="margin:0 0 14px">Gói Claude Pro chỉ dùng được bên trong claude.ai. Muốn dịch bằng Claude Opus 5.5 theo gói Pro, mở bản này: <a href="https://claude.ai/artifact/7wzTFWgtYkjhGJUxkxKwTZ">claude.ai/artifact/7wzTFWgtYkjhGJUxkxKwTZ</a></div>`}
+ <label class="field"><span>Giọng đọc</span><select id="sV"><option value="auto">Tự động (iPhone dùng giọng máy, to và rõ hơn)</option><option value="system">Giọng của thiết bị</option><option value="claude">Giọng Claude (chỉ trên claude.ai)</option></select></label>
+ <label class="field"><span>Tốc độ đọc</span><select id="sR"><option value="0.8">Chậm</option><option value="0.9">Hơi chậm</option><option value="1">Bình thường</option><option value="1.1">Nhanh</option></select></label>
+ <p class="sub" style="margin:-4px 4px 14px">Âm nhỏ hoặc không có tiếng: tắt chế độ Im lặng (nút Tác vụ bên trái iPhone). Giọng hay hơn: Cài đặt iPhone, Trợ năng, Nội dung được đọc, Giọng nói, tải giọng "Nâng cao" cho tiếng Việt và tiếng Anh.</p>
  <label class="field"><span>Nguồn dịch</span><select id="sE"><option value="auto">Tự động</option><option value="key">Claude API key</option><option value="free">Google Translate (miễn phí)</option></select></label>
  <details><summary style="color:var(--blue);padding:8px 4px;cursor:pointer">Dùng Anthropic API key (nâng cao)</summary>
  <p class="sub" style="margin:6px 4px 10px">API là tài khoản trả phí riêng trên platform.claude.com, không thuộc gói Pro. Key chỉ lưu trong trình duyệt này.</p>
  <label class="field"><span>API key</span><input type="password" id="sK" placeholder="sk-ant-…" autocomplete="off"></label>
  <label class="field"><span>Model</span><select id="sM"><option value="claude-opus-5-5">Claude Opus 5.5</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option><option value="claude-haiku-5-5">Claude Haiku 5.5</option></select></label></details>`,b=>{
- b.querySelector('#sE').value=SET.engine;b.querySelector('#sK').value=SET.key;b.querySelector('#sM').value=SET.model;
- b.querySelector('#sOk').onclick=()=>{SET.engine=b.querySelector('#sE').value;SET.key=b.querySelector('#sK').value.trim();SET.model=b.querySelector('#sM').value;S.detect=b.querySelector('#sD').checked;st.set('set',SET);saveUI();showEng();labels();closeSheet()}});
+ b.querySelector('#sE').value=SET.engine;b.querySelector('#sV').value=SET.voice;b.querySelector('#sR').value=String(SET.rate);b.querySelector('#sK').value=SET.key;b.querySelector('#sM').value=SET.model;
+ b.querySelector('#sOk').onclick=()=>{SET.engine=b.querySelector('#sE').value;SET.key=b.querySelector('#sK').value.trim();SET.model=b.querySelector('#sM').value;SET.voice=b.querySelector('#sV').value;SET.rate=+b.querySelector('#sR').value;S.detect=b.querySelector('#sD').checked;st.set('set',SET);saveUI();showEng();labels();closeSheet()}});
 
 $('#domain').innerHTML=Object.entries(DOM).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
 $('#tone').innerHTML=Object.entries(TONE).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
