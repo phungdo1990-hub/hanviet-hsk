@@ -338,7 +338,7 @@ const isAI=()=>['claude','key'].includes(engine());
 async function ask(prompt,onText){
  const e=engine();
  if(e==='claude'){
-  try{const r=await sample(prompt,onText?{onText:({text})=>onText(text)}:{});return r.text}
+  try{const o={model:'claude-opus-5-5',modelTier:'complex'};if(onText)o.onText=({text})=>onText(text);const r=await sample(prompt,o);return r.text}
   catch(err){const c=err&&err.code;throw new Error(c==='rate_limited'?'Claude đang giới hạn tốc độ, thử lại sau ít phút.':c==='not_granted'?'Trang chưa được phép dùng Claude.':(err&&err.message)||'Lỗi khi gọi Claude')}
  }
  if(e==='key'){
@@ -658,8 +658,9 @@ function dialog(html,bind){$('#dlg').innerHTML=html;ov.classList.add('on');bind&
 function closeDlg(){ov.classList.remove('on')}
 ov.addEventListener('mousedown',e=>{if(e.target===ov)closeDlg()});
 $('#setBtn').onclick=()=>dialog(`<h3>Cài đặt nguồn dịch</h3>
+<div class="tip" style="margin-top:0">Gói Claude Pro chỉ dùng được bên trong claude.ai, không đăng nhập được từ trang web khác. Muốn dịch bằng Claude Opus 5.5 theo gói Pro, hãy mở bản trên claude.ai: <a href="https://claude.ai/artifact/7wzTFWgtYkjhGJUxkxKwTZ">claude.ai/artifact/7wzTFWgtYkjhGJUxkxKwTZ</a></div>
 <label for="sE">Nguồn dịch</label><select id="sE"><option value="auto">Tự động (Claude trên claude.ai → API key → miễn phí)</option><option value="key">Claude API key của tôi</option><option value="free">Miễn phí: Google + MyMemory (không dùng được trên claude.ai)</option></select>
-<label for="sK">Anthropic API key (cho bản web/iPhone, để có dịch AI)</label><input type="password" id="sK" placeholder="sk-ant-…" autocomplete="off">
+<label for="sK">Hoặc: Anthropic API key (tài khoản API trả phí riêng, không thuộc gói Pro)</label><input type="password" id="sK" placeholder="sk-ant-…" autocomplete="off">
 <label for="sM">Model khi dùng API key</label><select id="sM"><option value="claude-opus-5-5">Claude Opus 5.5 (chất lượng cao nhất)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5 (nhanh, rẻ hơn)</option><option value="claude-haiku-5-5">Claude Haiku 5.5 (rất nhanh)</option></select>
 <p class="note">Key chỉ lưu trong trình duyệt này (localStorage). Đừng dùng tính năng này trên máy dùng chung.</p>
 <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-close>Đóng</button><button class="pri" id="sOk">Lưu</button></div>`,d=>{
