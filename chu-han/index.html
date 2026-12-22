@@ -27,6 +27,7 @@ button{font:600 16px/1.2 "Be Vietnam Pro",system-ui,sans-serif;color:inherit;cur
 .btn.go{background:var(--go);color:var(--goink)}.btn:active{transform:scale(.97)}.btn svg,.ib svg{width:22px;height:22px;flex:none}
 .btn:disabled{opacity:.45;cursor:default}
 .ib{width:46px;height:46px;border-radius:50%;background:var(--card);display:inline-grid;place-items:center;flex:none}
+.ib.on{background:var(--go);color:var(--goink)}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row.c{justify-content:center}
 main{padding-bottom:calc(96px + var(--sb))}
 nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--sb);z-index:5}
@@ -105,6 +106,7 @@ nav [aria-current]{color:var(--go)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.float,.sp{animation:none!important}}
 </style></head><body>
 <div id="app"></div>
+<script src="audio.js"></script>
 <script>
 /**
  * Hanzi Writer v3.5.0 | https://chanind.github.io/hanzi-writer
@@ -408,9 +410,16 @@ const learned=()=>ORD.filter(c=>S.ch[c]),due=()=>ORD.filter(c=>S.ch[c]&&S.ch[c].
 const next=()=>ORD.filter(c=>!S.ch[c]);
 const streak=()=>{let n=0,i=S.days[day()]&&(S.days[day()].n||S.days[day()].r)?0:-1;for(;;i--){const d=S.days[day(i)];if(d&&(d.n||d.r))n++;else return n}};
 /* ---------- Âm thanh ---------- */
-const syn=window.speechSynthesis;let voice=null;const pickV=()=>{try{const v=syn.getVoices();voice=v.find(x=>/^zh[-_]CN/i.test(x.lang))||v.find(x=>/^zh/i.test(x.lang))||null}catch(e){}};
-if(syn){pickV();try{syn.addEventListener('voiceschanged',pickV)}catch(e){}}
-const say=(t,r=.75)=>{if(!syn)return;try{syn.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';if(voice)u.voice=voice;u.rate=r;syn.speak(u)}catch(e){}};
+/* Ưu tiên tiếng thu sẵn (audio.js), phát bằng thẻ audio nên không phụ thuộc giọng đọc của máy */
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+const snd=new Audio,urls={};snd.preload='auto';snd.setAttribute('playsinline','');
+const src=t=>{const A=typeof AUD==='undefined'?null:AUD;if(!A||!A[t])return null;if(!urls[t]){const b=atob(A[t]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);urls[t]=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}))}return urls[t]};
+const lit=t=>$$('[data-say]').forEach(b=>b.classList.toggle('on',b.dataset.say===t));
+snd.onended=()=>lit(null);
+const syn=window.speechSynthesis;let utt=null;
+const tts=(t,r)=>{if(!syn)return;try{const go=()=>{const v=syn.getVoices();utt=new SpeechSynthesisUtterance(t);utt.lang='zh-CN';const z=v.find(x=>/^zh[-_]CN/i.test(x.lang))||v.find(x=>/^zh/i.test(x.lang));if(z)utt.voice=z;utt.rate=.75*r;syn.speak(utt)};if(syn.speaking||syn.pending){syn.cancel();setTimeout(go,120)}else go()}catch(e){}};
+const say=(t,r=1)=>{const u=src(t);if(!u)return tts(t,r);snd.src=u;snd.defaultPlaybackRate=snd.playbackRate=r;const p=snd.play();lit(t);if(p)p.catch(e=>{lit(null);if(e.name!=='AbortError'&&e.name!=='NotAllowedError')tts(t,r)})};
+const hush=()=>{try{snd.pause();lit(null);syn&&syn.cancel()}catch(e){}};
 /* ---------- Vẽ hình ---------- */
 const art=n=>DRAWN[n]||ICONS[n]||'';
 const pic=n=>`<svg class="pic" viewBox="0 0 32 32" aria-hidden="true">${art(n)}</svg>`;
@@ -451,7 +460,7 @@ const home=()=>{const nx=next(),q=due(),t=td(),left=Math.max(0,S.goal-t.n),c=nx[
   <p class="soft">${q.length?'Nhìn hình, nghe âm rồi tự viết ra chữ.':L?'Hôm nay không còn chữ nào đến hạn. Chữ mới học sẽ quay lại vào ngày mai.':'Học chữ đầu tiên, ngày mai app sẽ hẹn bạn viết lại.'}</p></section>
   <section class="sec"><h2>Bảy ngày qua</h2><div class="wk">${[-6,-5,-4,-3,-2,-1,0].map(i=>{const x=S.days[day(i)],n=x?x.n+x.r:0,w=new Date;w.setDate(w.getDate()+i);return `<div><i class="${n?'on':''}">${n||''}</i>${i?wd[w.getDay()]:'Nay'}</div>`}).join('')}</div></section>
   <section class="sec"><div class="row" style="justify-content:space-between"><h3>Số chữ mới mỗi ngày</h3><div class="seg" role="group" aria-label="Số chữ mới mỗi ngày">${[2,3,5,8].map(n=>`<button data-g="${n}" aria-pressed="${n===S.goal}">${n}</button>`).join('')}</div></div>
-  <p class="credit">Hình: Fluent Emoji của Microsoft (giấy phép MIT) và hình tự vẽ. Nét chữ: Hanzi Writer, Make Me a Hanzi (Arphic Public License).</p></section></div></main>`);
+  <p class="credit">Hình: Fluent Emoji của Microsoft (giấy phép MIT) và hình tự vẽ. Nét chữ: Hanzi Writer, Make Me a Hanzi (Arphic Public License). Giọng đọc: Audio-CMN (CC BY-SA 4.0, 2015), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez; đã cắt gọn và ghép âm.</p></section></div></main>`);
   if($('#goL'))$('#goL').onclick=()=>lesson(nx.slice(0,left||1));if($('#goR'))$('#goR').onclick=()=>review(q);
   $$('[data-g]').forEach(b=>b.onclick=()=>{S.goal=+b.dataset.g;S.gt=Date.now();save();const y=scrollY;home();scrollTo(0,y)})};
 /* ---------- Kho chữ ---------- */
@@ -461,7 +470,7 @@ const lib=()=>{show('lib',`<main class="w" style="padding-top:calc(18px + var(--
   $$('[data-c]').forEach(b=>b.onclick=()=>lesson([b.dataset.c],lib))};
 /* ---------- Bài học ---------- */
 let back=home;
-const frame=(n,i,body,foot)=>{show('ls',`<div class="ls"><div class="w lh"><button class="ib" id="cl" aria-label="Đóng">${ic('x')}</button><div class="dots" role="img" aria-label="Bước ${i+1} trên ${n}">${Array.from({length:n},(_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div></div><div class="w bd">${body}</div><div class="w ft">${foot}</div></div>`,false);$('#cl').onclick=()=>{try{syn&&syn.cancel()}catch(e){}back()}};
+const frame=(n,i,body,foot)=>{show('ls',`<div class="ls"><div class="w lh"><button class="ib" id="cl" aria-label="Đóng">${ic('x')}</button><div class="dots" role="img" aria-label="Bước ${i+1} trên ${n}">${Array.from({length:n},(_,k)=>`<i class="${k<=i?'on':''}"></i>`).join('')}</div></div><div class="w bd">${body}</div><div class="w ft">${foot}</div></div>`,false);$('#cl').onclick=()=>{hush();back()}};
 const lesson=(list,bk=home)=>{back=bk;let k=0;const run=()=>k<list.length?one(list[k],()=>{k++;run()},list,k):done(list);run()};
 const one=(c,end,list,k)=>{const d=D[c],N=4,head=`<div class="row c"><span class="ttl">${d.py}</span>${sayB(c)}</div><p><b>${cap(d.vi)}</b> <span class="soft">Hán Việt: ${d.hv}</span></p>`;
   const nextB=(t='Tiếp tục')=>`<button class="btn go" id="nx">${t}</button>`;
@@ -515,7 +524,7 @@ const bingo=()=>{back=play;const pool=[...new Set([...shuf(learned()),...ORD])].
   const fin=t=>{over=true;$('#cl2').textContent=t;$('#ms').textContent=called.map(c=>`${c} ${short(D[c].vi)}`).slice(-4).join(', ');$('.ft').innerHTML='<button class="btn" id="ag">Trò khác</button><button class="btn go" id="nx">Chơi lại</button>';$('#ag').onclick=play;$('#nx').onclick=bingo};
   $('#dr').onclick=()=>{if(over)return;if(cur){const j=pc.indexOf(cur);if(j>=0){pm[j]=true;pcd();if(win(pm))return fin('Máy thắng ván này')}}
     if(!deck.length)return fin('Hết thẻ, hoà');cur=deck.shift();called.push(cur);$('#cl2').textContent=D[cur].py;$('#ms').textContent='Có trên bảng của bạn không? Không có thì rút tiếp.';$('#hr').disabled=false;say(cur)};
-  $('#hr').onclick=()=>cur&&say(cur,.55);
+  $('#hr').onclick=()=>cur&&say(cur,.7);
   $$('[data-j]').forEach(b=>b.onclick=()=>{if(over||!cur)return;const j=+b.dataset.j,c=me[j];if(mm[j])return;if(!called.includes(c)){$('#ms').textContent=`Đó là ${c}, ${D[c].py}: ${short(D[c].vi)}. Nghe lại nhé.`;return}mm[j]=true;b.classList.add('good');$('#ms').textContent=`Đúng: ${short(D[c].vi)}.`;if(win(mm))fin('Bingo! Bạn thắng')})};
 home();
 }
