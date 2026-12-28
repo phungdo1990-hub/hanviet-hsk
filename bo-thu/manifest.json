@@ -1,0 +1,5 @@
+{
+  "name": "Bộ thủ và tập viết", "short_name": "Bộ thủ", "start_url": "./index.html", "scope": "./", "id": "./", "display": "standalone",
+  "background_color": "#eef4f0", "theme_color": "#eef4f0", "lang": "vi",
+  "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}]
+}
