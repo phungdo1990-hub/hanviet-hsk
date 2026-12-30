@@ -74,19 +74,25 @@ table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.2}th{font
 .land #sheet{width:min(660px,calc(100% - 28px))}.land #sheet .seg button{min-height:42px}
 #info span:first-child{border-radius:12px 12px 0 0;padding-top:6px}#info span:last-child{border-radius:0 0 12px 12px;padding-bottom:6px}#info span{background:#0d4f73d9;padding-inline:12px}
 #sheet>.row:last-child{position:sticky;bottom:-18px;background:var(--sail);padding:8px 0 14px;margin-bottom:-14px}
+
+#bFull{width:44px;height:44px;padding:10px;background:var(--ink);border-radius:50%}
+#full{position:absolute;top:var(--t);right:calc(var(--r) + 52px);width:44px;height:44px;padding:11px;border-radius:13px;background:#0a2c44e0}
+#sheet ol{margin:8px 0;padding-left:24px;font-size:16px;line-height:1.35}#sheet li{margin-bottom:5px}
+#sheet textarea{width:100%;font:16px/1.3 monospace;margin-top:8px;border:2px solid #9bb6c4;border-radius:10px;padding:8px;user-select:text;-webkit-user-select:text;color:var(--ink);background:#fff}
+.port #full{top:calc(var(--t) + 54px)}.port .res{gap:5px}.port h1{font-size:22px}.port .res span{font-size:15px;padding:4px 8px 4px 4px}.port .res button{width:40px!important;height:40px!important}
 </style></head><body><div id="root">
 <canvas id="gl"></canvas><canvas id="ov"></canvas>
 <div id="load">Đang ra khơi…</div>
 <main id="home" hidden>
- <header><h1>Vịnh Đại Bác</h1><div class="res"><span id="cup"></span><span id="gold"></span><button id="bRot" aria-label="Xoay màn hình ngang"></button><button id="bSet" aria-label="Cài đặt"></button></div></header>
+ <header><h1>Vịnh Đại Bác</h1><div class="res"><span id="cup"></span><span id="gold"></span><button id="bFull" aria-label="Toàn màn hình"></button><button id="bRot" aria-label="Xoay màn hình ngang"></button><button id="bSet" aria-label="Cài đặt"></button></div></header>
  <nav id="cls" aria-label="Chọn tàu"></nav>
  <section id="info"></section>
  <section id="slots"></section>
  <footer><div id="maps"></div><button id="go">Ra trận</button></footer>
 </main>
 <div id="hud" hidden>
- <div id="top"><div class="tm" id="t0"></div><div id="mid"><b id="clk">4:00</b><div id="capb"><i></i><i></i></div></div><div class="tm" id="t1"></div></div>
- <button id="pause" aria-label="Tạm dừng"><i></i><i></i></button><canvas id="mini"></canvas><div id="feed"></div><div id="msg"></div>
+ <div id="top"><div class="tm" id="t0"></div><div id="mid"><b id="clk">5:00</b><div id="capb"><i></i><i></i></div></div><div class="tm" id="t1"></div></div>
+ <button id="full" aria-label="Toàn màn hình"></button><button id="pause" aria-label="Tạm dừng"><i></i><i></i></button><canvas id="mini"></canvas><div id="feed"></div><div id="msg"></div>
  <div id="joy"><i></i></div><div id="wp"></div>
  <div id="spec" hidden><p>Tàu bạn đã chìm. Đang theo dõi <b id="spn"></b></p><div><button id="ff">Tua nhanh</button><button id="spx">Đổi tàu</button><button id="quit">Rời trận</button></div></div>
 </div>
@@ -100,34 +106,34 @@ const wrap=a=>{a=(a+PI)%TAU;if(a<0)a+=TAU;return a-PI};
 
 /* ---------- Tàu ---------- */
 const CLASSES={
- shooter:{name:'Xạ Thủ',tag:'Hỏa lực mạnh nhất, vỏ mỏng',hp:7000,speed:10.5,turn:2.1,acc:11,r:3,range:46,
+ shooter:{name:'Xạ Thủ',tag:'Hỏa lực mạnh nhất, vỏ mỏng',hp:7000,speed:10.5,turn:2.1,acc:11,r:3,range:58,
   slots:[['cannon','rail'],['mortar','missile'],['gatling','frost'],['medkit','boost']]},
- speeder:{name:'Tia Chớp',tag:'Nhanh nhất, chuyên đánh sườn và chiếm điểm',hp:7000,speed:14.8,turn:3,acc:17,r:2.5,range:30,
+ speeder:{name:'Tia Chớp',tag:'Nhanh nhất, chuyên đánh sườn và chiếm điểm',hp:7000,speed:14.8,turn:3,acc:17,r:2.5,range:38,
   slots:[['torpedo','shotgun'],['gatling','frost'],['boost','mine'],['medkit','emp']]},
- enforcer:{name:'Xung Kích',tag:'Cân bằng, kéo và khống chế địch',hp:7800,speed:12.2,turn:2.5,acc:14,r:2.9,range:36,
+ enforcer:{name:'Xung Kích',tag:'Cân bằng, kéo và khống chế địch',hp:7800,speed:12.2,turn:2.5,acc:14,r:2.9,range:45,
   slots:[['cannon','missile'],['shotgun','napalm'],['hook','emp'],['boost','shield']]},
- defender:{name:'Thiết Giáp',tag:'Vỏ dày nhất, mở đường cho đồng đội',hp:11000,speed:9.4,turn:1.9,acc:10,r:3.6,range:30,
+ defender:{name:'Thiết Giáp',tag:'Vỏ dày nhất, mở đường cho đồng đội',hp:11000,speed:9.4,turn:1.9,acc:10,r:3.6,range:38,
   slots:[['cannon','napalm'],['shotgun','torpedo'],['shield','mine'],['medkit','hook']]},
- fixer:{name:'Cứu Hộ',tag:'Sửa tàu cho cả đội, vẫn bắn được',hp:7500,speed:11.4,turn:2.4,acc:12,r:2.9,range:42,
+ fixer:{name:'Cứu Hộ',tag:'Sửa tàu cho cả đội, vẫn bắn được',hp:7500,speed:11.4,turn:2.4,acc:12,r:2.9,range:52,
   slots:[['missile','cannon'],['frost','mortar'],['heal'],['shield','emp']]}
 };
 /* ---------- Trang bị. kind: shell|lob|missile|torpedo|rail = vũ khí; còn lại là hỗ trợ ---------- */
 const ITEMS={
- cannon:{name:'Đại bác',kind:'shell',dmg:560,cd:4.6,speed:52,range:72,pr:.9,desc:'Bắn thẳng, nhanh, tầm xa. Sóng cao và đảo chặn được.'},
- gatling:{name:'Súng máy',kind:'shell',dmg:62,n:12,gap:.07,spread:.035,cd:5.2,speed:56,range:50,pr:.6,desc:'Loạt 12 viên, tầm trung.'},
- shotgun:{name:'Pháo chùm',kind:'shell',dmg:150,n:7,gap:0,spread:.13,cd:5.4,speed:50,range:32,pr:.8,desc:'7 viên tỏa rộng, càng gần càng đau.'},
- rail:{name:'Súng điện từ',kind:'rail',dmg:780,cd:9.5,delay:.55,range:95,pr:.7,desc:'Nạp nửa giây rồi bắn tia xuyên sóng, tầm xa nhất.'},
- mortar:{name:'Súng cối',kind:'lob',dmg:640,cd:7.6,range:74,min:14,blast:7,desc:'Bắn cầu vồng qua đảo, nổ lan.'},
- napalm:{name:'Pháo lửa',kind:'lob',dmg:230,cd:8,range:56,min:8,blast:6.5,fire:5,dps:95,desc:'Rơi xuống để lại vùng lửa cháy 5 giây.'},
- frost:{name:'Đạn băng',kind:'shell',dmg:300,cd:6.6,speed:46,range:56,pr:1.1,slow:3,desc:'Làm chậm tàu trúng đạn 3 giây.'},
- missile:{name:'Tên lửa',kind:'missile',dmg:560,cd:8.4,speed:31,range:78,pr:1,steer:1.25,desc:'Tự đuổi mục tiêu. Dùng đảo để cắt đuôi.'},
- torpedo:{name:'Ngư lôi',kind:'torpedo',dmg:900,cd:8.2,speed:24,range:62,pr:1.2,desc:'Đi ngầm, không bị sóng chặn, chậm nhưng rất đau.'},
+ cannon:{name:'Đại bác',kind:'shell',dmg:560,cd:4.6,speed:52,range:86,pr:.9,desc:'Bắn thẳng, nhanh, tầm xa. Sóng cao và đảo chặn được.'},
+ gatling:{name:'Súng máy',kind:'shell',dmg:62,n:12,gap:.07,spread:.035,cd:5.2,speed:56,range:60,pr:.6,desc:'Loạt 12 viên, tầm trung.'},
+ shotgun:{name:'Pháo chùm',kind:'shell',dmg:150,n:7,gap:0,spread:.13,cd:5.4,speed:50,range:38,pr:.8,desc:'7 viên tỏa rộng, càng gần càng đau.'},
+ rail:{name:'Súng điện từ',kind:'rail',dmg:780,cd:9.5,delay:.55,range:114,pr:.7,desc:'Nạp nửa giây rồi bắn tia xuyên sóng, tầm xa nhất.'},
+ mortar:{name:'Súng cối',kind:'lob',dmg:640,cd:7.6,range:89,min:14,blast:7,desc:'Bắn cầu vồng qua đảo, nổ lan.'},
+ napalm:{name:'Pháo lửa',kind:'lob',dmg:230,cd:8,range:67,min:8,blast:6.5,fire:5,dps:95,desc:'Rơi xuống để lại vùng lửa cháy 5 giây.'},
+ frost:{name:'Đạn băng',kind:'shell',dmg:300,cd:6.6,speed:46,range:67,pr:1.1,slow:3,desc:'Làm chậm tàu trúng đạn 3 giây.'},
+ missile:{name:'Tên lửa',kind:'missile',dmg:560,cd:8.4,speed:31,range:94,pr:1,steer:1.25,desc:'Tự đuổi mục tiêu. Dùng đảo để cắt đuôi.'},
+ torpedo:{name:'Ngư lôi',kind:'torpedo',dmg:900,cd:8.2,speed:24,range:74,pr:1.2,desc:'Đi ngầm, không bị sóng chặn, chậm nhưng rất đau.'},
  medkit:{name:'Sửa nhanh',kind:'self',cd:16,heal:1100,desc:'Hồi máu cho tàu mình trong 4 giây.'},
  boost:{name:'Tăng tốc',kind:'self',cd:10,dur:2.6,desc:'Chạy nhanh hơn 70% trong 2,6 giây.'},
  shield:{name:'Khiên',kind:'self',cd:15,sh:1300,dur:5,desc:'Chặn 1.300 sát thương trong 5 giây.'},
- heal:{name:'Tia sửa chữa',kind:'ally',cd:8.5,heal:800,range:46,desc:'Sửa đồng đội yếu nhất trong tầm, tự sửa một nửa.'},
+ heal:{name:'Tia sửa chữa',kind:'ally',cd:8.5,heal:800,range:55,desc:'Sửa đồng đội yếu nhất trong tầm, tự sửa một nửa.'},
  emp:{name:'Xung điện',kind:'aoe',cd:19,blast:22,stun:2,dmg:120,desc:'Tàu địch quanh mình không bắn được 2 giây.'},
- hook:{name:'Móc kéo',kind:'shell',dmg:180,cd:11,speed:48,range:44,pr:1.2,pull:1,desc:'Kéo tàu địch về phía mình.'},
+ hook:{name:'Móc kéo',kind:'shell',dmg:180,cd:11,speed:48,range:53,pr:1.2,pull:1,desc:'Kéo tàu địch về phía mình.'},
  mine:{name:'Thủy lôi',kind:'mine',dmg:620,cd:8,blast:7,desc:'Thả 1 quả phía sau, tồn tại 30 giây.'}
 };
 const isWeapon=k=>['shell','lob','missile','torpedo','rail'].includes(ITEMS[k].kind);
@@ -136,12 +142,12 @@ const lobTime=d=>.9+d/50;
 /* ---------- Bản đồ: đối xứng tâm; [x,z,bán kính] ---------- */
 const mir=a=>a.concat(a.filter(o=>o[0]||o[1]).map(o=>[-o[0],-o[1],o[2]]));
 const MAPS={
- bay:{name:'Vịnh San Hô',w:74,h:88,wave:.85,theme:'day',
-  isl:mir([[26,24,8],[33,30,6],[-27,30,7],[-46,12,9],[8,48,6],[-10,54,5],[52,52,8],[-54,54,7],[20,-4,5]])},
- strait:{name:'Eo Hoàng Hôn',w:62,h:96,wave:1.25,theme:'sunset',
-  isl:mir([[62,20,14],[50,8,9],[-22,20,8],[-15,26,6],[24,40,7],[30,46,5],[-44,50,9],[2,62,6],[22,10,4]])},
- harbor:{name:'Cảng Đêm',w:80,h:80,wave:.65,theme:'night',
-  isl:mir([[0,28,6],[9,30,6],[-9,30,6],[34,14,6],[34,5,6],[-52,34,8],[52,44,9],[-30,52,6],[24,56,5]])}
+ bay:{name:'Vịnh San Hô',w:122,h:142,wave:.85,theme:'day',
+  isl:mir([[44,38,10],[55,48,7],[-42,50,9],[-78,18,11],[14,80,8],[-20,92,6],[86,82,10],[-86,92,9],[36,-10,6]])},
+ strait:{name:'Eo Hoàng Hôn',w:108,h:150,wave:1.25,theme:'sunset',
+  isl:mir([[102,34,18],[82,16,11],[-38,34,10],[-27,43,7],[40,66,9],[50,75,6],[-74,82,11],[4,100,8],[38,14,6]])},
+ harbor:{name:'Cảng Đêm',w:128,h:128,wave:.65,theme:'night',
+  isl:mir([[0,46,7],[12,49,7],[-12,49,7],[56,24,8],[56,10,7],[-84,54,10],[84,72,11],[-48,84,8],[38,90,7]])}
 };
 /* ---------- Sóng: công thức này lặp lại y hệt trong shader nước ---------- */
 function wave(x,z,t,a){
@@ -173,7 +179,7 @@ function segClear(isl,x0,z0,x1,z1,pad){const dx=x1-x0,dz=z1-z0,l=dx*dx+dz*dz||1;
  for(const o of isl){const u=clamp(((o[0]-x0)*dx+(o[1]-z0)*dz)/l,0,1);if(hyp(x0+dx*u-o[0],z0+dz*u-o[1])<o[2]+pad)return false}return true}
 
 /* ---------- Trận đấu ---------- */
-const CAP_R=13,CAP_T=26,MATCH_T=240;
+const CAP_R=19,CAP_T=28,MATCH_T=300;
 class Sim{
  constructor(o){
   let s=o.seed||(Math.random()*2**31|0);this.rnd=()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -181,7 +187,7 @@ class Sim{
   this.lockTeam=[null,null];
   const cnt=[0,0];
   this.ships=o.ships.map((d,i)=>{const c=CLASSES[d.cls],k=cnt[d.team]++,sg=d.team?-1:1,m=1+.05*((d.lvl||1)-1);
-   const x=(k-2)*15*sg,z=(this.map.h-(k%2?10:15))*sg;
+   const x=(k-2)*27*sg,z=(this.map.h-(k%2?10:15))*sg;
    return{i,team:d.team,cls:d.cls,name:d.name,human:!!d.human,skill:d.skill||'pro',lvl:d.lvl||1,c,r:c.r,x,z,a:sg>0?-PI/2:PI/2,om:0,sp:0,vx:0,vz:0,kx:0,kz:0,
     hp:Math.round(c.hp*m),max:Math.round(c.hp*m),dead:false,inp:{x:0,z:0},
     slow:0,stun:0,boost:0,sh:0,shT:0,burn:0,regen:0,regenT:0,aim:sg>0?-PI/2:PI/2,
@@ -334,7 +340,7 @@ class Brain{
  /* chỉ huy đội: chọn mục tiêu dồn hoả lực và ai đi chiếm điểm */
  plan(tm){const S=this.sim,A=S.alive(tm),E=S.alive(1-tm),P=this.team[tm];if(!A.length||!E.length)return;
   let b=null,bv=-1e9;for(const e of E){let v=(1-e.hp/e.max)*55+(e.cls==='fixer'?10:0)-(e.sh>0?15:0)+(P.f===e?10:0);
-   for(const a of A){const d=hyp(a.x-e.x,a.z-e.z);v+=d<a.c.range+12?9:-d*.08;if(segClear(S.isl,a.x,a.z,e.x,e.z,1))v+=4}if(v>bv){bv=v;b=e}}
+   for(const a of A){const d=hyp(a.x-e.x,a.z-e.z);v+=d<a.c.range+12?6:-d*.08;if(segClear(S.isl,a.x,a.z,e.x,e.z,1))v+=4}if(v>bv){bv=v;b=e}}
   P.f=S.lockTeam[tm]&&!S.lockTeam[tm].dead?S.lockTeam[tm]:b;
   const pw=l=>l.reduce((n,s)=>n+s.hp+900,0),adv=pw(A)/pw(E);P.adv=adv;P.cap.clear();
   let n=0;const en=S.cap[1-tm],own=S.cap[tm];
@@ -345,7 +351,7 @@ class Brain{
  pHit(s,d,x,z,u,e){const R=e.r+(d.kind==='lob'?d.blast*.6:d.pr||1);if(d.kind==='missile'){const D=hyp(x-s.x,z-s.z);return D<14?.6:clamp(.92-D*.005,0,1)}return Math.exp(-Math.pow(u/(R*1.15),2))}
  think(s,b,sk){const S=this.sim,T=this.team[s.team],E=S.alive(1-s.team);if(!E.length)return;const hf=s.hp/s.max;
   /* --- mục tiêu --- */
-  let tg=null,bv=-1e9;for(const e of E){const d=hyp(e.x-s.x,e.z-s.z);let v=(1-e.hp/e.max)*40-d*.75+(T.f===e?22:0)+(b.tgt===e?8:0)+(segClear(S.isl,s.x,s.z,e.x,e.z,1)?12:0)-(e.sh>0?12:0)+(e.stun>0||e.slow>0?6:0);if(v>bv){bv=v;tg=e}}b.tgt=tg;
+  let tg=null,bv=-1e9;for(const e of E){const d=hyp(e.x-s.x,e.z-s.z);let v=(1-e.hp/e.max)*40-d*.75+(T.f===e&&d<s.c.range*1.4?20:0)+(b.tgt===e?8:0)+(segClear(S.isl,s.x,s.z,e.x,e.z,1)?12:0)-(e.sh>0?12:0)+(e.stun>0||e.slow>0?6:0);if(v>bv){bv=v;tg=e}}b.tgt=tg;
   const D=hyp(tg.x-s.x,tg.z-s.z);
   /* --- bắn: xét mọi vũ khí × mọi mục tiêu, chọn phát có giá trị nhất --- */
   if(b.fire<=0&&!s.rail){let best=null,bs=0;
@@ -362,7 +368,7 @@ class Brain{
   }
   /* --- đạn đang bay tới --- */
   const thr=[];for(const p of S.shots)if(p.team!==s.team){let ok=b.seen.get(p.id);if(ok===undefined){ok=S.rnd()<sk.dodge;b.seen.set(p.id,ok);if(b.seen.size>300)b.seen.clear()}
-   if(ok&&hyp(p.x-s.x,p.z-s.z)<75)thr.push(p)}
+   if(ok&&hyp(p.x-s.x,p.z-s.z)<90)thr.push(p)}
   const rails=S.ships.filter(o=>o.rail&&!o.dead&&o.team!==s.team&&S.rnd()<sk.dodge);
   /* --- hỗ trợ --- */
   this.util(s,b,sk,E,tg,D,hf,thr);
@@ -371,7 +377,7 @@ class Brain{
   const wr=s.items.filter(i=>isWeapon(i.id)),rest=Math.min(...wr.map(i=>i.cd));let gx,gz,hot=1;
   const pref=s.c.range*(T.adv>1.35?.8:1)*(hf<.4?1.2:1);
   const fx=S.alive(s.team).find(a=>a!==s&&a.cls==='fixer');
-  if(T.cap.has(s)&&hf>.2){const a=S.t*.35*b.side+b.ph;gx=Math.cos(a)*6.5;gz=Math.sin(a)*6.5}
+  if(T.cap.has(s)&&hf>.2){const a=S.t*.35*b.side+b.ph;gx=Math.cos(a)*11;gz=Math.sin(a)*11}
   else if(hf<.32&&E.length>1&&S.t<190){// rút sau lưng thợ sửa hoặc sau đảo
    let cx=0,cz=0;for(const e of E){cx+=e.x/E.length;cz+=e.z/E.length}
    if(fx){const d=hyp(fx.x-cx,fx.z-cz)||1;gx=fx.x+(fx.x-cx)/d*9;gz=fx.z+(fx.z-cz)/d*9}
@@ -379,18 +385,20 @@ class Brain{
   else{let a=Math.atan2(s.z-tg.z,s.x-tg.x);a+=b.side*(D<pref*1.35?.55:.18);
    let pr=pref;const hurtA=s.cls==='fixer'&&S.alive(s.team).filter(o=>o!==s).sort((x,y)=>x.hp/x.max-y.hp/y.max)[0];
    gx=tg.x+Math.cos(a)*pr;gz=tg.z+Math.sin(a)*pr;
-   if(hurtA&&hyp(hurtA.x-s.x,hurtA.z-s.z)>34){gx=hurtA.x+(s.x-hurtA.x)*.4;gz=hurtA.z+(s.z-hurtA.z)*.4}
+   if(hurtA&&hyp(hurtA.x-s.x,hurtA.z-s.z)>44){gx=hurtA.x+(s.x-hurtA.x)*.4;gz=hurtA.z+(s.z-hurtA.z)*.4}
    // đừng lao lên một mình
-   const A=S.alive(s.team);if(A.length>2&&s.cls!=='defender'){let cx=0,cz=0;for(const o of A){cx+=o.x/A.length;cz+=o.z/A.length}const d=hyp(gx-cx,gz-cz);if(d>42){gx=cx+(gx-cx)*42/d;gz=cz+(gz-cz)*42/d}}}
+   const A=S.alive(s.team);if(A.length>2&&s.cls!=='defender'){let cx=0,cz=0;for(const o of A){cx+=o.x/A.length;cz+=o.z/A.length}const d=hyp(gx-cx,gz-cz);if(d>72){gx=cx+(gx-cx)*72/d;gz=cz+(gz-cz)*72/d}}}
+  // giãn đội hình: đẩy điểm đến ra xa đồng đội, giữ khoảng cách với mọi tàu địch
+  if(!T.cap.has(s)&&hot===1){for(const o of S.ships){if(o===s||o.dead)continue;const L=o.team===s.team?46:pref*.8,dx=gx-o.x,dz=gz-o.z,d=hyp(dx,dz)||1;if(d<L){const k=(L-d)*(o.team===s.team?.6:.8)/d;gx+=dx*k;gz+=dz*k}}}
   gx=clamp(gx,-S.map.w+4,S.map.w-4);gz=clamp(gz,-S.map.h+4,S.map.h-4);
   const[wx,wz]=S.nav.next(s.x,s.z,gx,gz),wd=hyp(wx-s.x,wz-s.z),ga=Math.atan2(wz-s.z,wx-s.x);
   /* --- thử trước 17 cách lái trong 1,8 giây tới, chọn cách ít trúng đạn mà vẫn đúng hướng --- */
-  let bc=1e9,bi=null;const ms=S.maxSpeed(s),al=S.ships.filter(o=>o!==s&&!o.dead),peek=sk.model&&rest>1.3&&hf<.65;
+  let bc=1e9,bi=null;const near=T.cap.has(s)?0:Math.min(36,pref*.72);const ms=S.maxSpeed(s),al=S.ships.filter(o=>o!==s&&!o.dead),peek=sk.model&&rest>1.3&&hf<.65;
   for(let c=0;c<=18;c++){const ca=c<17?ga+(c>>1)*(c&1?1:-1)*(PI/8.5):s.a,mg=c===17?0:c===18?.45:1;let x=s.x,z=s.z,a=s.a,v=s.sp,om=s.om,cost=0;const hitB=new Set();
    for(let i=1;i<=12;i++){const dt=.15,t=i*dt,df=wrap(ca-a);om+=((mg?clamp(df*3.5,-1,1)*s.c.turn:0)-om)*.65;a+=om*dt;const tv=ms*mg*(.4+.6*Math.max(0,Math.cos(df)));v+=clamp(tv-v,-s.c.acc*.8*dt,s.c.acc*(s.boost>0?2.5:1)*dt);x+=Math.cos(a)*v*dt+s.kx*dt*Math.exp(-2.2*t);z+=Math.sin(a)*v*dt+s.kz*dt*Math.exp(-2.2*t);
     if(Math.abs(x)>S.map.w||Math.abs(z)>S.map.h){cost+=14;x=clamp(x,-S.map.w,S.map.w);z=clamp(z,-S.map.h,S.map.h)}
     for(const o of S.isl)if(hyp(o[0]-x,o[1]-z)<o[2]+s.r+.3)cost+=16;
-    for(const o of al){const d=hyp(o.x+o.vx*t-x,o.z+o.vz*t-z);if(d<o.r+s.r+1.5)cost+=7;else if(o.team===s.team&&d<13)cost+=(13-d)*.12}
+    for(const o of al){const d=hyp(o.x+o.vx*t-x,o.z+o.vz*t-z);if(d<o.r+s.r+1.5)cost+=7;else if(o.team===s.team&&d<40)cost+=(40-d)*.09;else if(o.team!==s.team&&d<near)cost+=(near-d)*.13}
     for(const p of thr){if(hitB.has(p))continue;const d=p.it.d;
      if(p.kind==='lob'){const L=p.T-p.t;if(L>t-dt&&L<=t){const q=hyp(p.x1-x,p.z1-z)-s.r*.7;if(q<d.blast+.8){hitB.add(p);cost+=(d.dmg+(d.dps||0)*2)*(1-.55*clamp((q-1)/(d.blast-1),0,1))*.11}}}
      else{let px,pz;if(p.kind==='missile'&&p.e===s){const h=hyp(x-p.x,z-p.z);if(h/p.sp<t+.1){hitB.add(p);cost+=d.dmg*.06}continue}
@@ -438,6 +446,8 @@ hook:w(`<path d="M24 14v14a8 8 0 0 0 16 0" fill="none" stroke="${W}" stroke-widt
 mine:w(`<g stroke="${R}" stroke-width="5" stroke-linecap="round"><path d="M24 4v40M4 24h40M10 10l28 28M38 10 10 38"/></g><circle cx="24" cy="24" r="13" fill="${D}"/><circle cx="20" cy="19" r="4" fill="${W}" opacity=".7"/>`),
 coin:w(`<circle cx="24" cy="24" r="20" fill="#e09a18"/><circle cx="24" cy="23" r="17" fill="${Y}"/><path fill="#b97708" d="M22 12h4v11h6l-8 12-8-12h6z"/>`),
 cup:w(`<path fill="${Y}" d="M13 6h22v12a11 11 0 0 1-22 0zM21 28h6v7h7v6H14v-6h7z"/><path d="M13 10H6c0 9 4 12 8 12M35 10h7c0 9-4 12-8 12" stroke="${Y}" stroke-width="4" fill="none"/>`),
+full:w(`<path d="M6 17V6h11M31 6h11v11M42 31v11H31M17 42H6V31" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 18h12v12H18z" fill="${Y}"/>`),
+unfull:w(`<path d="M17 6v11H6M31 6v11h11M42 31H31v11M6 31h11v11" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`),
 rot:w(`<rect x="4" y="18" width="40" height="22" rx="4" fill="${W}"/><rect x="9" y="22" width="30" height="14" rx="1" fill="#2f9bff"/><path d="M12 13C17 6 29 5 36 11" stroke="${Y}" stroke-width="4" fill="none"/><path fill="${Y}" d="m41 5 0 12-12-2z"/>`),
 gear:w(`<path fill="${W}" d="M20 4h8l1 6 5 2 5-4 5 6-4 5 1 4 5 2v7l-6 1-2 4 2 6-6 4-5-4h-4l-4 4-7-3 1-7-3-4-6-1v-8l6-2 2-4-3-6 5-5 6 3 4-2z"/><circle cx="24" cy="24" r="7" fill="${D}"/>`)
 }})(window);
@@ -551,8 +561,8 @@ function world(map,th){const g={v:[],i:[]},m=new Mesher(),L=plants(th),far={n:{v
   if(R>=9){m.add(cyl(1,1.5,6.5,18),WH,x,H+2.8,z);m.add(cyl(1.12,1.22,1.3,18),'#ff5340',x,H+3,z);m.add(cyl(1.35,1.35,.3,18),DK,x,H+6.1,z);m.add(cyl(.8,.8,1.2,12),'#ffe27a',x,H+6.8,z);m.add(cone(1.35,1.3,18),'#ff5340',x,H+8,z)}
   for(let k=0;k<5;k++){const a=r()*6.3;m.add(new T.IcosahedronGeometry(.6+r()*.9,1),c.rock2,x+Math.cos(a)*R*1.07,.25,z+Math.sin(a)*R*1.07,r()*3,r()*3,0,1,.75,1,c.rock)}});
  // vành vách đá quanh vịnh
- const r=rnd(map.w*77+map.h),W=map.w+46,H=map.h+46;const put=(x,z)=>{const s=z>map.h+20?'s':'n',R=15+r()*6,h=15+r()*24;rock(far[s],x,z,R,h,26,11,.1);for(let k=0;k<7;k++){const a=r()*6.3,q=R*.5*r();bush(fm[s],L,x+Math.cos(a)*q,h-.6,z+Math.sin(a)*q,1.5+r()*1.3,r)}const ax=Math.atan2(-z,-x);for(let k=0;k<4;k++){const a=ax+(r()-.5)*1.7;bush(fm[s],L,x+Math.cos(a)*R*.86,h*(.25+.55*r()),z+Math.sin(a)*R*.86,1.3+r(),r)}if(r()<.6)tree(fm[s],L,x+Math.cos(ax)*R*.4,h-.4,z+Math.sin(ax)*R*.4,6+r()*3,r)};
- for(let x=-W;x<=W;x+=21+r()*5){put(x,-H-r()*8);put(x,H+r()*8)}for(let z=-H+16;z<=H-16;z+=21+r()*5){put(-W-r()*8,z);put(W+r()*8,z)}
+ const r=rnd(map.w*77+map.h),W=map.w+46,H=map.h+46;const put=(x,z)=>{const s=z>map.h+20?'s':'n',R=18+r()*7,h=18+r()*28;rock(far[s],x,z,R,h,22,9,.1);for(let k=0;k<7;k++){const a=r()*6.3,q=R*.5*r();bush(fm[s],L,x+Math.cos(a)*q,h-.6,z+Math.sin(a)*q,1.5+r()*1.3,r)}const ax=Math.atan2(-z,-x);for(let k=0;k<4;k++){const a=ax+(r()-.5)*1.7;bush(fm[s],L,x+Math.cos(a)*R*.86,h*(.25+.55*r()),z+Math.sin(a)*R*.86,1.3+r(),r)}if(r()<.6)tree(fm[s],L,x+Math.cos(ax)*R*.4,h-.4,z+Math.sin(ax)*R*.4,6+r()*3,r)};
+ for(let x=-W;x<=W;x+=26+r()*6){put(x,-H-r()*8);put(x,H+r()*8)}for(let z=-H+16;z<=H-16;z+=26+r()*6){put(-W-r()*8,z);put(W+r()*8,z)}
  // cầu thép cũ bắc ngang phía xa
  const N=fm.n,by=17,bz=-map.h-27;for(let x=-map.w-24;x<map.w+24;x+=7){N.add(box(7.1,1,.7,.15),RU,x,by,bz-2.6,0,0,0,1,1,1,'#d98a4a');N.add(box(7.1,1,.7,.15),RU,x,by,bz+2.6,0,0,0,1,1,1,'#d98a4a');N.add(box(7.1,.35,5.6,.1),GR,x,by-.4,bz);N.add(box(.45,5.2,.45,.1),RU,x-3.5,by+3,bz+2.6);N.add(box(8.4,.4,.4,.1),'#d98a4a',x,by+3,bz+2.6,0,0,.72*(Math.round(x/7)%2?1:-1));N.add(box(7.1,.6,.5,.1),RU,x,by+5.6,bz+2.6)}
  for(const x of[-map.w*.62,map.w*.62])for(const q of[-2.6,2.6])N.add(cyl(1.1,1.5,by+4,14),GR,x,by/2-2,bz+q,0,0,0,1,1,1,GR2);
@@ -573,7 +583,7 @@ const WV=`uniform float t,amp;float wv(vec2 p){float a=p.x*.052+p.y*.081-t*.85,q
 const FIRE=new Set(['#ffb03a','#ff6a30','#fff0a8','#ff7a2a','#ffd23a','#fff3b0','#fff6cf','#ffe2a0','#ff9a3a','#9ff4ff','#c9f4ff','#62f0a0','#6ff0ff']);
 class Gfx{
  constructor(cv,lite){this.cv=cv;this.r=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});this.r.shadowMap.enabled=true;this.r.shadowMap.type=T.PCFSoftShadowMap;this.lite=lite;this.pr=Math.min(devicePixelRatio||1,lite?1.25:2);
-  this.cam=new T.PerspectiveCamera(45,1,1,800);this.shake=0;this.ft=16;this.geo={};this.v=new T.Vector3();this.yaw=-PI/2;this.w=300;this.h=200;this.tx=textures();
+  this.cam=new T.PerspectiveCamera(45,1,1,1000);this.shake=0;this.ft=16;this.geo={};this.v=new T.Vector3();this.yaw=-PI/2;this.w=300;this.h=200;this.tx=textures();
   this.mat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.42,metalness:.12,envMapIntensity:.75});this.rim(this.mat,.5);
   this.dmat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});}
  rim(m,k){m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`float rf=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);outgoingLight+=vec3(.75,.93,1.)*rf*${k.toFixed(2)}*clamp(normal.y+.45,0.,1.);\n#include <opaque_fragment>`)}}
@@ -594,7 +604,7 @@ class Gfx{
     diffuseColor.rgb=k*${dim||'1.'};`)};return m}
  load(map,themeKey){if(this.sc)this.sc.traverse(o=>{if(o.isMesh&&o.own)o.geometry.dispose()});
   const m=this.map=MAPS[map],key=themeKey||m.theme,c=this.th=THEMES[key],s=this.sc=new T.Scene();this.models=new Map();this.pj=new Map();this.zn=new Map();this.wk=new Map();this.key=key;
-  s.fog=new T.Fog(c.fog,120,430);const sd=new T.Vector3(...c.dir).normalize();
+  s.fog=new T.Fog(c.fog,160,560);const sd=new T.Vector3(...c.dir).normalize();
   /* bầu trời */
   const skm=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{web:{value:this.tx.web},a:{value:col(c.sky[0])},b:{value:col(c.sky[1])},cl:{value:col(c.cloud)},sun:{value:sd},sc:{value:col(c.sun)}},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
    fragmentShader:`varying vec3 d;uniform sampler2D web;uniform vec3 a,b,cl,sun,sc;void main(){vec3 n=normalize(d);float y=max(n.y,0.);vec3 c=mix(b,a,pow(y,.55));vec2 p=n.xz/(y+.16)*.09;float f=texture2D(web,p).g*.62+texture2D(web,p*2.7+.3).b*.38;float k=smoothstep(.5,.72,f)*smoothstep(.01,.14,y);c=mix(c,cl*(.88+.2*smoothstep(.5,.8,f)),k*.88);float q=max(dot(n,sun),0.);c+=sc*(pow(q,350.)*1.2+pow(q,14.)*.22);gl_FragColor=vec4(c,1.);
@@ -630,10 +640,10 @@ class Gfx{
     c=mix(c,foam*(.86+.16*clamp(lt,0.,1.)),clamp(f,0.,1.)*(1.-smoothstep(150.,330.,dd)*.6));
     if(home<.5){float r=length(p),an=atan(p.x,-p.y)/6.28318+.5;float ww=.35+dd*.004;float ring=smoothstep(ww+.25,ww,abs(r-${CAP_R.toFixed(1)}));float in1=step(r,${CAP_R.toFixed(1)});
      c=mix(c,capc*(.55+.5*body),in1*(cap.y>.5?.42:.1));c=mix(c,mix(capc,vec3(1.),.35),ring*.95);float pr=smoothstep(ww+.55,ww+.35,abs(r-${(CAP_R-1.9).toFixed(1)}))*step(an,cap.x);c=mix(c,vec3(1.,.83,.25),pr*.95);}
-    c=mix(c,fogc,smoothstep(120.,430.,dd));gl_FragColor=vec4(c,1.);
+    c=mix(c,fogc,smoothstep(160.,560.,dd));gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
    }`});
-  const pg=new T.PlaneGeometry(520,520,170,170);pg.rotateX(-PI/2);const w=new T.Mesh(pg,wm);w.frustumCulled=false;w.own=1;s.add(w);
+  const pg=new T.PlaneGeometry(660,660,215,215);pg.rotateX(-PI/2);const w=new T.Mesh(pg,wm);w.frustumCulled=false;w.own=1;s.add(w);
   const g=world(m,key),rm=this.rockMat(c),add=(q,mt,o={})=>{const x=new T.Mesh(q,mt);x.own=1;x.castShadow=!!o.c;x.receiveShadow=!!o.r;s.add(x);return x};
   this.isl=add(g.rock,rm,{c:1,r:1});this.deco=add(g.deco,this.dmat,{c:1,r:1});add(g.sand,this.dmat,{r:1});const fr=this.rockMat(c,'1.02');add(g.fn,fr);add(g.dn,this.dmat);this.south=[add(g.fs,fr),add(g.ds,this.dmat)];
   this.parts();this.wakes();
@@ -689,7 +699,7 @@ class Gfx{
  /* máy quay: chase = bám sau tàu, hướng yaw; top = nhìn từ trên cao */
  follow(x,z,dt,snap,zoom,chase,yaw,hy=0){const po=this.h>this.w,k=snap?1:Math.min(1,dt*(chase?9:5)),s=this.shake=Math.min(this.shake,3);this.cx=snap?x:this.cx+(x-this.cx)*k;this.cz=snap?z:this.cz+(z-this.cz)*k;this.shake*=Math.exp(-6*dt);const r=()=>(Math.random()-.5)*s;
   this.chase=chase;this.south.forEach(o=>o.visible=!!chase);this.isl.material.depthWrite=true;
-  if(chase){this.yaw=yaw;const c=Math.cos(yaw),n=Math.sin(yaw),cl=q=>{for(const o of this.map.isl)if(hyp(this.cx-c*q-o[0],this.cz-n*q-o[1])<o[2]+2.2)return false;return true};let B=(po?31:25)*zoom,H=(po?17:11.5)*zoom;const B0=B;while(B>10*zoom&&!cl(B))B-=1;this.bk=snap?B:(this.bk||B)+(B-(this.bk||B))*Math.min(1,dt*(B<this.bk?14:3));B=this.bk;H+=(B0-B)*.55;
+  if(chase){this.yaw=yaw;const c=Math.cos(yaw),n=Math.sin(yaw),cl=q=>{for(const o of this.map.isl)if(hyp(this.cx-c*q-o[0],this.cz-n*q-o[1])<o[2]+2.2)return false;return true};let B=(po?34:29)*zoom,H=(po?19:14)*zoom;const B0=B;while(B>10*zoom&&!cl(B))B-=1;this.bk=snap?B:(this.bk||B)+(B-(this.bk||B))*Math.min(1,dt*(B<this.bk?14:3));B=this.bk;H+=(B0-B)*.55;
    this.hy=snap?hy:(this.hy||0)+(hy-(this.hy||0))*Math.min(1,dt*3);this.cam.fov=po?66:54;const X=this.cx-c*B,Z=this.cz-n*B,y=Math.max(H+this.hy*.7,wave(X,Z,this.time||0,this.map.wave)+4);this.cam.position.set(X+r()*.6,y+r()*.6,Z+r()*.6);const la=(po?20:15)*zoom*Math.pow(B/B0,1.4);this.cam.lookAt(this.cx+c*la,2.2+this.hy*.5,this.cz+n*la);this.snapSun(this.cx+c*28,this.cz+n*28)}
   else{this.yaw=-PI/2;this.cam.fov=po?58:44;const H=(po?64:50)*zoom,B=(po?44:39)*zoom;this.cam.position.set(this.cx+r(),H+r(),this.cz+B+r());this.cam.lookAt(this.cx,0,this.cz-(po?14:9)*zoom);this.snapSun(this.cx,this.cz-10)}
   this.cam.updateProjectionMatrix();this.cam.updateMatrixWorld()}
@@ -735,7 +745,7 @@ $('home').onclick=e=>{const b=e.target.closest('button');if(!b)return;Snd.init()
  else if(d.m){sv.map=d.m;save();Snd.play('ui');home()}
  else if(d.s)slotSheet(+d.s);
  else if(d.up){const c=cost(shipL(sv.cls));if(sv.gold>=c){sv.gold-=c;sv.ship[sv.cls]=shipL(sv.cls)+1;save();Snd.play('buy');drawHome()}else sheet(`<h2>Chưa đủ vàng</h2><p>Cần ${nf(c)} vàng, bạn đang có ${nf(sv.gold)}. Mỗi trận đều có vàng thưởng, thắng được nhiều hơn.</p><div class="row"><button class="btn" data-x>Đã hiểu</button></div>`)}
- else if(b.id==='bRot'){sv.rot=sv.rot==='auto'?'l':'auto';save();Snd.play('ui');size();drawHome()}else if(b.id==='bSet')setSheet();else if(b.id==='go')start()};
+ else if(b.id==='bFull')full();else if(b.id==='bRot'){sv.rot=sv.rot==='auto'?'l':'auto';save();Snd.play('ui');size();drawHome()}else if(b.id==='bSet')setSheet();else if(b.id==='go')start()};
 function sheet(t,fn,lockit){const s=$('sheet');s.innerHTML=t;s.hidden=$('dim').hidden=false;s.scrollTop=0;s.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x!==undefined&&!fn)closeSheet();else if(b.dataset.x!==undefined&&!lockit)closeSheet();else fn&&fn(b)};$('dim').onclick=lockit?null:closeSheet}
 function closeSheet(){$('sheet').hidden=$('dim').hidden=true}
 function stat(k){const d=ITEMS[k],m=1+.05*(itemL(k)-1),a=[];if(d.dmg)a.push(`Sát thương ${nf(d.dmg*m)}${d.n?' × '+d.n:''}`);if(d.heal)a.push(`Hồi ${nf(d.heal*m)}`);if(d.range)a.push(`tầm ${d.range}`);a.push(`nạp ${String(d.cd).replace('.',',')} giây`);return a.join(', ')}
@@ -745,8 +755,16 @@ function slotSheet(i){const o=CLASSES[sv.cls].slots[i],cur=picks(sv.cls)[i],l=it
 const seg=(n,t,o)=>`<label>${t}</label><div class="row seg">${o.map(([k,t])=>`<button data-n="${n}" data-v="${k}" aria-pressed="${String(k)===String(sv[n])}">${t}</button>`).join('')}</div>`;
 const segs=()=>seg('rot','Xoay màn hình',[['l','Ngang'],['r','Ngang ngược'],['auto','Theo máy']])+seg('view','Góc nhìn',[['chase','Sau tàu'],['top','Từ trên cao']])+seg('zoom','Khoảng cách',[[.85,'Gần'],[1,'Vừa'],[1.2,'Xa']])+seg('vol','Âm thanh',[[0,'Tắt'],[.45,'Nhỏ'],[1,'Lớn']]);
 function setSeg(d){const n=d.n;sv[n]=n==='zoom'||n==='vol'?+d.v:d.v;if(n==='vol'){Snd.init();Snd.vol(sv.vol)}save();Snd.play('ui');if(n==='rot')size();if(n==='gq'){location.reload();return}if(mode==='battle'){if(n==='view'||n==='zoom'){camera(0,1);gfx.frame(0,time);overlay(0)}pauseSheet()}else{setSheet();drawHome()}}
+/* toàn màn hình: Android/iPad/máy tính dùng API; iPhone không cho trang web làm việc này nên chỉ cách mở từ màn hình chính */
+const alone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches,canFS=()=>{const r=document.documentElement;return !!(r.requestFullscreen||r.webkitRequestFullscreen)&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)},isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function fsUI(){const hide=alone()&&!isFS();for(const i of['full','bFull']){$(i).hidden=hide;$(i).innerHTML=isFS()?IC.unfull:IC.full}}
+function full(){Snd.init();if(canFS()){const r=document.documentElement;let p;if(isFS())p=(document.exitFullscreen||document.webkitExitFullscreen).call(document);else p=(r.requestFullscreen||r.webkitRequestFullscreen).call(r,{navigationUI:'hide'});if(p&&p.catch)p.catch(()=>fullGuide());return}fullGuide()}
+function fullGuide(){const b=mode==='battle';if(b)paused=true;sheet(`<h2>Chơi toàn màn hình trên iPhone</h2><p>iPhone không cho trang web tự ẩn thanh Safari. Làm một lần theo các bước này, sau đó mở game từ màn hình chính là tràn hết màn hình:</p><ol><li>Bấm nút Chia sẻ của Safari (hình vuông có mũi tên lên). Nếu không thấy, bấm nút ba chấm trước.</li><li>Kéo xuống, chọn "Thêm vào MH chính" rồi bấm "Thêm".</li><li>Mở biểu tượng Vịnh Đại Bác vừa tạo.</li></ol><p>Bản trên màn hình chính lưu riêng. Muốn giữ vàng và cấp tàu, bấm Chép tiến độ, rồi vào bánh răng của bản mới bấm Dán tiến độ.</p><div class="row"><button class="btn" data-cp>Chép tiến độ</button><button class="btn y" data-ok>${b?'Chơi tiếp':'Đã hiểu'}</button></div>`,e=>{if('cp'in e.dataset)copyP(e);else{closeSheet();if(b)paused=false}},b)}
+function copyP(b){const t='VDB1:'+btoa(JSON.stringify(sv));const ok=()=>b.textContent='Đã chép',no=()=>{const i=document.createElement('textarea');i.value=t;i.readOnly=true;b.closest('.row').before(i);i.select();b.textContent='Chép dòng trên'};try{navigator.clipboard.writeText(t).then(ok,no)}catch(e){no()}}
+function loadP(t){try{const o=JSON.parse(atob(t.trim().replace(/^VDB1:/,'')));if(!t.trim().startsWith('VDB1:')||typeof o.gold!=='number')throw 0;const c={};for(const k in def)if(typeof o[k]===typeof def[k])c[k]=o[k];if(!CLASSES[c.cls])delete c.cls;if(!MAPS[c.map])delete c.map;if(!SKILL[c.skill])delete c.skill;c.gold=Math.max(0,+c.gold||0);sv=Object.assign({},def,c);save();return true}catch(e){return false}}
+function pasteSheet(m){sheet(`<h2>Dán tiến độ</h2><p>${m||'Nhấn giữ vào ô dưới, chọn Dán, rồi bấm Nạp. Tiến độ đang có trên bản này sẽ được thay.'}</p><textarea id="pst" rows="3" aria-label="Mã tiến độ"></textarea><div class="row"><button class="btn" data-x>Hủy</button><button class="btn y" data-ld>Nạp</button></div>`,b=>{if('ld'in b.dataset){if(loadP($('pst').value)){Snd.vol(sv.vol);size();home()}else pasteSheet('Mã chưa đúng. Hãy chép lại từ bản cũ rồi dán toàn bộ.')}})}
 function setSheet(){const y=$('sheet').scrollTop;sheet(`<h2>Cài đặt</h2>${seg('skill','Trình độ địch',Object.entries(SKILL).map(([k,s])=>[k,s.name]))}${segs()}${seg('gq','Đồ họa',[['hi','Đẹp'],['lo','Nhẹ máy']])}
- <p style="margin-top:10px">Cách chơi: kéo ngón trái để lái, kéo vùng trống bên phải để xoay góc nhìn. Chạm nút vũ khí để tự bắn đón đầu, hoặc giữ và kéo để tự ngắm rồi thả. Chạm vào tàu địch để khóa mục tiêu, đồng đội sẽ dồn bắn theo.</p><div class="row"><button class="btn" data-x>Xong</button></div>`,b=>{if(b.dataset.n)setSeg(b.dataset)});$('sheet').scrollTop=y}
+ <p style="margin-top:10px">Cách chơi: kéo ngón trái để lái, kéo vùng trống bên phải để xoay góc nhìn. Chạm nút vũ khí để tự bắn đón đầu, hoặc giữ và kéo để tự ngắm rồi thả. Chạm vào tàu địch để khóa mục tiêu, đồng đội sẽ dồn bắn theo.</p><div class="row"><button class="btn" data-cp>Chép tiến độ</button><button class="btn" data-ps>Dán tiến độ</button><button class="btn y" data-x>Xong</button></div>`,b=>{if(b.dataset.n)setSeg(b.dataset);else if('cp'in b.dataset)copyP(b);else if('ps'in b.dataset)pasteSheet()});$('sheet').scrollTop=y}
 
 /* ================= Trận đấu ================= */
 const BN=['Cá Kình','Sóng Dữ','Hải Âu','Bão Đêm','Mực Khổng Lồ','Răng Cưa','Sao Biển','Lốc Xoáy','Cua Thép','Rồng Nước','Cá Mập','Đá Ngầm','Tia Nắng','Hổ Biển','Sứa Lửa','Mỏ Neo'];
@@ -765,7 +783,7 @@ let yaw=-Math.PI/2,yHold=0,look=null;
 /* hướng nhìn tự xoay về phía mục tiêu; người chơi kéo tay thì giữ 3 giây */
 function camera(dt,snap){const ch=sv.view==='chase';let tx=view.x,tz=view.z;const own=!me.dead&&view===me,e=own?me.tg:(B.st.get(view)||{}).tgt;
  if(!ch){if(own){tx+=me.vx*.35;tz+=me.vz*.35;if(e&&!e.dead&&hyp(e.x-me.x,e.z-me.z)<70){tx+=(e.x-me.x)*.16;tz+=(e.z-me.z)*.16}}}
- else if(!look&&(yHold-=dt)<=0){let w=null;if(e&&!e.dead&&hyp(e.x-tx,e.z-tz)<95)w=Math.atan2(e.z-tz,e.x-tx);else if(view.sp>2)w=view.a;if(w!==null){const d=wrap(w-yaw);if(Math.abs(d)>.06)yaw=wrap(yaw+clamp(d*1.7*dt,-1.5*dt,1.5*dt))}}
+ else if(!look&&(yHold-=dt)<=0){let w=null;if(e&&!e.dead&&hyp(e.x-tx,e.z-tz)<130)w=Math.atan2(e.z-tz,e.x-tx);else if(view.sp>2)w=view.a;if(w!==null){const d=wrap(w-yaw);if(Math.abs(d)>.06)yaw=wrap(yaw+clamp(d*1.7*dt,-1.5*dt,1.5*dt))}}
  gfx.follow(tx,tz,dt,snap,sv.zoom,ch,yaw,h(view.x,view.z))}
 const rel=(x,z)=>{const c=Math.cos(gfx.yaw),n=Math.sin(gfx.yaw);return[-z*c-x*n,-z*n+x*c]};
 function layout(){const po=VH>VW,cs=getComputedStyle(document.documentElement),pr=document.createElement('div');pr.style.cssText='position:fixed;right:0;bottom:0;padding:0 var(--r) var(--b) var(--l);visibility:hidden';document.body.append(pr);const q=getComputedStyle(pr),R=parseFloat(q.paddingRight),Bm=parseFloat(q.paddingBottom),Lf=parseFloat(q.paddingLeft);pr.remove();
@@ -781,7 +799,7 @@ const up=e=>{if(look&&e.pointerId===look.id){const t=taps.get(e.pointerId);yHold
  if(aim&&e.pointerId===aim.id){const a=aim;aim=null;if(e.type==='pointerup'&&!paused){if(!a.drag)fire(a.k);else if(hyp(a.dx,a.dy)>16){const p=aimPt(a);S.use(me,a.k,p[0],p[1])}}}
  const t=taps.get(e.pointerId);taps.delete(e.pointerId);if(t&&mode==='battle'&&e.type==='pointerup'&&e.timeStamp-t.t<650&&hyp(px(e)-t.x,py(e)-t.y)<12){let b=null,bd=62;for(const s of S.ships)if(s.team&&!s.dead){const p=gfx.proj(s.x,1.5,s.z),d=hyp(p[0]-px(e),p[1]-py(e));if(d<bd){bd=d;b=s}}if(b){lock=lock===b?null:b;S.lockTeam[0]=lock;Snd.play('lock')}}};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
-document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest('#sheet'))e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('#sheet'))e.preventDefault()},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault());
 function bindW(b,k){b.onpointerdown=e=>{e.preventDefault();e.stopPropagation();if(aim||paused||me.dead)return;aim={id:e.pointerId,k,sx:px(e),sy:py(e),dx:0,dy:0};try{b.releasePointerCapture(e.pointerId)}catch(x){}}}
 function aimPt(a){const d=me.items[a.k].d,m=hyp(a.dx,a.dy)||1,R=d.range||30,q=d.kind==='lob'?Math.min(1,Math.max(.1,(m-10)/85)):1;const v=rel(a.dx/m,a.dy/m);return[me.x+v[0]*R*q,me.z+v[1]*R*q]}
@@ -792,6 +810,7 @@ const keys={};addEventListener('keydown',e=>{if(mode!=='battle')return;keys[e.co
 /* tạm dừng, theo dõi */
 function pauseSheet(){paused=true;const y=$('sheet').scrollTop;sheet(`<h2>Tạm dừng</h2>${segs()}<div class="row"><button class="btn" data-q>Rời trận, tính thua</button><button class="btn y" data-r>Chơi tiếp</button></div>`,b=>{const d=b.dataset;if(d.n)setSeg(d);else if('r'in d){closeSheet();paused=false;Snd.init()}else if('q'in d)leave()},true);$('sheet').scrollTop=y}
 function leave(){if(!S.over)S.end(1,'quit');result()}
+$('full').onclick=()=>{if(mode==='battle'&&S&&!S.over)full()};
 $('pause').onclick=()=>{if(mode==='battle'&&!S.over&&!paused)pauseSheet()};
 $('ff').onclick=()=>{ff=ff>1?1:4;$('ff').classList.toggle('on',ff>1)};$('quit').onclick=leave;$('spx').onclick=()=>nextView();
 function nextView(){const A=S.alive(0);if(!A.length)return;view=A[(A.indexOf(view)+1)%A.length];$('spn').textContent=view.name}
@@ -826,7 +845,7 @@ function feedDraw(){$('feed').innerHTML=feed.map(f=>`<div>${f.h}</div>`).join(''
 /* ---- lớp vẽ 2D: thanh máu, số sát thương ---- */
 function overlay(dt){g.clearRect(0,0,VW,VH);g.textAlign='center';g.lineJoin='round';const tg=me.dead?null:target(),used=[];
  for(const s of S.ships.slice().sort((a,b)=>(b===tg)-(a===tg)||hyp(a.x-view.x,a.z-view.z)-hyp(b.x-view.x,b.z-view.z))){if(s.dead)continue;let[x,y,fr]=gfx.proj(s.x,h(s.x,s.z)+(gfx.chase?8.2:6.4),s.z);if(!fr||x<-60||y<-20||x>VW+60||y>VH+20){if(s.team&&!me.dead)edge(s);continue}if(s===me&&gfx.chase)continue;
-  const far=gfx.chase&&hyp(s.x-view.x,s.z-view.z)>48,w=s===me?66:far?40:54,b=s===me?8:far?5:7;for(let k=0;k<6;k++)if(used.some(u=>Math.abs(u[0]-x)<54&&Math.abs(u[1]-y)<(far?11:20)))y-=6;used.push([x,y]);const X=x-w/2;g.fillStyle='#04182acc';rr(X-2,y-2,w+4,b+4,4);s.ghost=Math.max(s.hp/s.max,(s.ghost===undefined?1:s.ghost)-dt*.35);g.fillStyle='#fff';g.fillRect(X,y,w*s.ghost,b);g.fillStyle=s===me?'#ffc53a':TEAM[s.team];g.fillRect(X,y,w*s.hp/s.max,b);if(s.sh>0){g.fillStyle='#b8f3ff';g.fillRect(X,y-1,w*Math.min(1,s.sh/1300),3)}
+  const far=gfx.chase&&hyp(s.x-view.x,s.z-view.z)>75,w=s===me?66:far?40:54,b=s===me?8:far?5:7;for(let k=0;k<6;k++)if(used.some(u=>Math.abs(u[0]-x)<54&&Math.abs(u[1]-y)<(far?11:20)))y-=6;used.push([x,y]);const X=x-w/2;g.fillStyle='#04182acc';rr(X-2,y-2,w+4,b+4,4);s.ghost=Math.max(s.hp/s.max,(s.ghost===undefined?1:s.ghost)-dt*.35);g.fillStyle='#fff';g.fillRect(X,y,w*s.ghost,b);g.fillStyle=s===me?'#ffc53a':TEAM[s.team];g.fillRect(X,y,w*s.hp/s.max,b);if(s.sh>0){g.fillStyle='#b8f3ff';g.fillRect(X,y-1,w*Math.min(1,s.sh/1300),3)}
   g.fillStyle='#04182a88';for(let v=1000;v<s.max;v+=1000)g.fillRect(X+w*v/s.max,y,1,b);
   g.font='800 13px Baloo';g.lineWidth=3;g.strokeStyle='#04182acc';g.fillStyle='#fff';const nm=s.stun>0?'Tê liệt':s.name;if(!far||s===tg||s.stun>0){g.strokeText(nm,x,y-5);g.fillText(nm,x,y-5)}
   if(s===tg){const[a,c]=gfx.proj(s.x,h(s.x,s.z)+1,s.z),r=30+Math.sin(time*6)*2;g.strokeStyle=s===lock?'#ffc53a':'#ffffffd0';g.lineWidth=3;for(let i=0;i<4;i++){g.beginPath();g.arc(a,c,r,i*Math.PI/2+.45+time*.6,i*Math.PI/2+1.1+time*.6);g.stroke()}}}
@@ -880,8 +899,8 @@ let last=0;function loop(now){requestAnimationFrame(loop);const raw=now-last;las
  gfx.frame(paused?0:dt,time)}catch(e){console.error(e);if(!loop.e){loop.e=1;const m=$('load');m.hidden=false;m.style.background='#0a2c44';m.style.fontSize='16px';m.textContent='Lỗi: '+e.message+'. Hãy đóng rồi mở lại game.'}}}
 let gone=false;
 function boot(){try{gfx=new Gfx($('gl'),sv.gq==='lo');gfx.thumbs()}catch(e){$('load').textContent='Máy này không mở được đồ họa 3D (WebGL).';return}
- size();home();addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,250));$('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();if(!gone){gone=true;location.reload()}});requestAnimationFrame(t=>{last=t;loop(t)});
- window.__g={get S(){return S},get me(){return me},gfx,start,sv,get mode(){return mode},adv(sec,vis=2){/* chạy nhanh không vẽ, để thử */gfx.noTune=1;for(let i=0;i<sec*60&&!S.over;i++){const v=i>(sec-vis)*60;if(window.__auto)window.__auto(S,me,fire);B.update(1/60);S.step(1/60);time=S.t;if(v&&i%2===0){gfx.time=time;target();camera(1/30);events();sync(1/30);gfx.stepParts(1/30,h)}else if(!v)S.ev.length=0}}}}
+ size();home();fsUI();for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{fsUI();setTimeout(size,120)});addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,250));$('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();if(!gone){gone=true;location.reload()}});requestAnimationFrame(t=>{last=t;loop(t)});
+ window.__g={get S(){return S},get me(){return me},gfx,start,get sv(){return sv},get mode(){return mode},adv(sec,vis=2){/* chạy nhanh không vẽ, để thử */gfx.noTune=1;for(let i=0;i<sec*60&&!S.over;i++){const v=i>(sec-vis)*60;if(window.__auto)window.__auto(S,me,fire);B.update(1/60);S.step(1/60);time=S.t;if(v&&i%2===0){gfx.time=time;target();camera(1/30);events();sync(1/30);gfx.stepParts(1/30,h)}else if(!v)S.ev.length=0}}}}
 (document.fonts&&document.fonts.load?Promise.race([document.fonts.load('800 20px Baloo','ếA').catch(()=>{}),new Promise(r=>setTimeout(r,1500))]):Promise.resolve()).then(boot);
 })();
 
