@@ -1,4 +1,4 @@
-const V='vinhdaibac-v3';
+const V='vinhdaibac-v4';
 const F=['./','index.html','three.min.js','baloo-vi.woff2','baloo-la.woff2','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('vinhdaibac-')&&x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
