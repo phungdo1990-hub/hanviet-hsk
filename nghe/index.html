@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Nghe từ tiếng Hán</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="../bo-thu/icon-192.png"><link rel="apple-touch-icon" href="../bo-thu/icon-180.png">
+<style>
+:root{--nen:#0B5A45;--mo:#C4DDD3;--o:#fff;--net:#BFDCD0;--chu:#14211C;--son:#D3341C;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--nen:#0A3F32;--o:#F1F6F3}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--nen);color:#fff;font:17px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:max(24px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom));touch-action:manipulation}
+main{flex:1;width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px}
+.o{display:flex;gap:8px;justify-content:center;margin-bottom:14px}
+.o svg{width:min(112px,calc((100vw - 64px)/var(--n)));height:auto;display:block}
+.py{font-size:28px;font-weight:600}.en{font-size:20px}.vi{font-size:20px;font-weight:600}
+button{font:inherit;border:0;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#nghe{margin:22px 0 8px;width:100%;min-height:72px;border-radius:20px;background:#fff;color:#0B5A45;font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:12px}
+#nghe.doc svg{animation:nhip .5s ease-in-out infinite alternate}@keyframes nhip{to{transform:scale(1.18)}}
+@media(prefers-reduced-motion:reduce){#nghe.doc svg{animation:none}}
+#cau{width:100%;text-align:left;background:#ffffff1f;border-radius:16px;padding:14px 16px;display:block}
+#cau b{display:block;font-size:20px;font-weight:600}#cau span{display:block;color:var(--mo)}
+nav{width:100%;max-width:440px;display:flex;gap:10px;margin-top:18px}
+nav button,nav a{flex:1;min-height:48px;border-radius:14px;border:1px solid #ffffff59;background:none;color:#fff;text-decoration:none;font-weight:600;display:flex;align-items:center;justify-content:center}
+</style></head><body>
+<main><div class="o" id="o"></div><div class="py" id="py"></div><div class="en" id="en" lang="en"></div><div class="vi" id="vi"></div>
+<button id="nghe"><svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="nhan">Nghe từ</span></button>
+<button id="cau" aria-label="Nghe câu"></button></main>
+<nav><button id="lui">Từ trước</button><button id="toi">Từ tiếp</button><a href="../bo-thu/">Mở app</a></nav>
+<script src="tu.js"></script><script>
+const $=i=>document.getElementById(i),ma=z=>[...z].map(c=>c.codePointAt(0).toString(16)).join('-');
+let i=Math.max(0,TU.findIndex(t=>t[0]===new URLSearchParams(location.search).get('tu')));
+const may=new Audio();
+function doc(cau){may.src='am/'+ma(TU[i][0])+(cau?'-c':'')+'.mp3';
+  $('nghe').classList.toggle('doc',!cau);may.play().catch(()=>$('nghe').classList.remove('doc'))}
+may.onended=may.onerror=()=>$('nghe').classList.remove('doc');
+function ve(){const[z,py,en,vi,c,cp,cv]=TU[i],k=[...z];document.title=z+' · '+py;
+  $('o').style.setProperty('--n',k.length);
+  $('o').innerHTML=k.map(x=>`<svg viewBox="0 0 100 100"><rect width="100" height="100" rx="8" fill="var(--o)"/><path d="M50 6V94M6 50H94" stroke="var(--net)" stroke-width="1.5" stroke-dasharray="5 5"/><text x="50" y="76" text-anchor="middle" font-size="74" fill="var(--chu)" font-family="Kaiti SC,STKaiti,KaiTi,PingFang SC,Microsoft YaHei,sans-serif" lang="zh-CN">${x}</text></svg>`).join('');
+  $('py').textContent=py;$('en').textContent=en;$('vi').textContent=vi;
+  $('cau').innerHTML='';for(const[t,s]of[['b',c],['span',cp],['span',cv]]){const e=document.createElement(t);e.textContent=s;$('cau').append(e)}
+  history.replaceState(null,'','?tu='+encodeURIComponent(z))}
+const di=d=>{i=(i+d+TU.length)%TU.length;ve();doc()};
+$('nghe').onclick=()=>doc();$('cau').onclick=()=>doc(1);$('lui').onclick=()=>di(-1);$('toi').onclick=()=>di(1);
+ve();doc();
+</script></body></html>
